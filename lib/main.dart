@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/views/auth/sign_in_screen.dart';
+import 'package:travel_app/views/home/home_screen.dart';
 import 'package:travel_app/views/onboarding/OnboardingScreen2.dart';
 import 'package:travel_app/views/onboarding/onboarding_screen_1.dart';
 import 'views/splash/splash_screen.dart';
@@ -16,7 +17,7 @@ class TravelApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Tralto',
-      home: const SignInScreen(),
+      home:  HomeScreen(),
     );
   }
 }
