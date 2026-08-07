@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travel_app/views/flights/flight_list_screen.dart';
 import 'popular_packages_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -257,10 +258,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _categories() {
     final categories = [
-      ['assets/icons/package.png', 'Packages'],
-      ['assets/icons/flight.png', 'Flight'],
-      ['assets/icons/places.png', 'Places'],
-      ['assets/icons/hotel.png', 'Hotel'],
+      ['assets/icons/package.png', 'Packages', const SizedBox()],
+      ['assets/icons/flight.png', 'Flight', const FlightListScreen()],
+      ['assets/icons/places.png', 'Places', const SizedBox()],
+      ['assets/icons/hotel.png', 'Hotel', const SizedBox()],
     ];
 
     return Row(
@@ -273,6 +274,12 @@ class _HomeScreenState extends State<HomeScreen> {
             setState(() {
               selectedCategory = index;
             });
+            if (categories[index][2] is Widget && categories[index][2] is! SizedBox) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => categories[index][2] as Widget),
+              );
+            }
           },
           child: Column(
             children: [
@@ -293,7 +300,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 child: Image.asset(
-                  categories[index][0],
+                  categories[index][0] as String,
                   fit: BoxFit.contain,
                 ),
               ),
@@ -301,7 +308,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 7),
 
               Text(
-                categories[index][1],
+                categories[index][1] as String,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight:

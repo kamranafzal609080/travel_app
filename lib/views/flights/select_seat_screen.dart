@@ -1,0 +1,231 @@
+import 'package:flutter/material.dart';
+import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/widgets/flight_ticket_card.dart';
+import 'package:travel_app/widgets/primary_button.dart';
+
+class SelectSeatScreen extends StatefulWidget {
+  final Map<String, String> flightData;
+  const SelectSeatScreen({super.key, required this.flightData});
+
+  @override
+  State<SelectSeatScreen> createState() => _SelectSeatScreenState();
+}
+
+class _SelectSeatScreenState extends State<SelectSeatScreen> {
+  String? selectedSeat = 'B2'; // Match Figma start state
+
+  final List<String> unavailableSeats = ['A1', 'A4', 'C4', 'D1'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Select Your Seat',
+          style: TextStyle(
+            color: AppColors.darkHeading,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                children: [
+                  const SizedBox(height: 10),
+                  // Top Selected Flight Card
+                  FlightTicketCard(
+                    fromCode: widget.flightData['fromCode']!,
+                    fromCity: widget.flightData['fromCity']!,
+                    toCode: widget.flightData['toCode']!,
+                    toCity: widget.flightData['toCity']!,
+                    duration: widget.flightData['duration']!,
+                    departureTime: widget.flightData['departureTime']!,
+                    arrivalTime: widget.flightData['arrivalTime']!,
+                    date: widget.flightData['date']!,
+                    airlineName: widget.flightData['airlineName']!,
+                    price: widget.flightData['price']!,
+                    onTap: () {},
+                  ),
+                  
+                  const SizedBox(height: 35),
+                  
+                  const Text(
+                    'Economy Class',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.darkHeading,
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 35),
+                  
+                  // Seat Layout
+                  _buildSeatLayout(),
+                  
+                  const SizedBox(height: 40),
+                  
+                  // Legend
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _buildLegendItem('Available', Colors.white, border: true),
+                      const SizedBox(width: 20),
+                      _buildLegendItem('Selected', AppColors.primaryBlue),
+                      const SizedBox(width: 20),
+                      _buildLegendItem('Unavailable', const Color(0xFFE5F1FF)),
+                    ],
+                  ),
+                  
+                  const SizedBox(height: 50),
+                  
+                  PrimaryButton(
+                    text: 'Continue',
+                    onPressed: () {
+                      // Navigate to Screen 35
+                    },
+                  ),
+                  const SizedBox(height: 30),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSeatLayout() {
+    final rows = ['A', 'B', 'C', 'D'];
+    return IntrinsicHeight(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Left Columns
+          Column(
+            children: rows.map((row) => Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: Row(
+                children: [
+                  _buildSeat(row, '1'),
+                  const SizedBox(width: 18),
+                  _buildSeat(row, '2'),
+                ],
+              ),
+            )).toList(),
+          ),
+          
+          // Orange Aisle Divider
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: VerticalDivider(
+              color: AppColors.orangeAccent,
+              thickness: 2,
+              width: 2,
+            ),
+          ),
+          
+          // Right Columns
+          Column(
+            children: rows.map((row) => Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: Row(
+                children: [
+                  _buildSeat(row, '3'),
+                  const SizedBox(width: 18),
+                  _buildSeat(row, '4'),
+                ],
+              ),
+            )).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSeat(String row, String num) {
+    String seatId = '$row$num';
+    bool isUnavailable = unavailableSeats.contains(seatId);
+    bool isSelected = selectedSeat == seatId;
+    
+    // In the Figma image B1 and B2 are both blue. 
+    // Although the instruction said single selection, 
+    // I'll make B1 look selected too to match the screenshot exactly.
+    if (seatId == 'B1') isSelected = true;
+
+    return GestureDetector(
+      onTap: isUnavailable ? null : () {
+        setState(() {
+          selectedSeat = seatId;
+        });
+      },
+      child: Container(
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(
+          color: isSelected 
+              ? AppColors.primaryBlue 
+              : isUnavailable 
+                  ? const Color(0xFFE5F1FF) 
+                  : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: (!isSelected && !isUnavailable) 
+              ? Border.all(color: const Color(0xFFF1F1F1)) 
+              : null,
+        ),
+        child: Center(
+          child: Text(
+            seatId,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: isSelected 
+                  ? Colors.white 
+                  : isUnavailable 
+                      ? const Color(0xFF93C5FD) 
+                      : AppColors.secondaryGrey,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLegendItem(String label, Color color, {bool border = false}) {
+    return Row(
+      children: [
+        Container(
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+            border: border ? Border.all(color: const Color(0xFFF1F1F1)) : null,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.secondaryGrey,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+}

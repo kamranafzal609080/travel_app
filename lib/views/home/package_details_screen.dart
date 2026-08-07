@@ -1,52 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:travel_app/views/home/flight_details_screen.dart';
+import 'package:travel_app/views/home/hotel_details_screen.dart';
+import 'package:travel_app/views/home/transport_details_screen.dart';
+import 'package:travel_app/views/home/food_details_screen.dart';
+import 'package:travel_app/views/booking/check_availability_screen.dart';
+import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/widgets/primary_button.dart';
 
 class PackageDetailsScreen extends StatelessWidget {
   const PackageDetailsScreen({super.key});
 
-  static const Color primaryBlue = Color(0xFF129CF3);
-  static const Color darkText = Color(0xFF17242C);
-  static const Color orange = Color(0xFFFFB547);
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
 
-      // Bottom Book Now
+      // ================= BOTTOM BOOK NOW =================
       bottomNavigationBar: SafeArea(
         top: false,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-          color: Colors.white,
-          child: GestureDetector(
-            onTap: () {
-              // Booking screen later
-            },
-            child: Container(
-              height: 52,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFF3AB8FA),
-                    Color(0xFF0798F5),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(28),
-              ),
-              alignment: Alignment.center,
-              child: const Text(
-                'Book Now',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+            child: PrimaryButton(
+              text: 'Book Now',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CheckAvailabilityScreen(),
+                  ),
+                );
+              },
             ),
           ),
-        ),
       ),
 
       body: SafeArea(
@@ -56,7 +41,6 @@ class PackageDetailsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // ================= MAIN IMAGE =================
-
               Stack(
                 children: [
                   Image.asset(
@@ -70,6 +54,7 @@ class PackageDetailsScreen extends StatelessWidget {
                     top: 15,
                     left: 16,
                     child: _circleButton(
+                      context: context,
                       icon: Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
@@ -79,6 +64,7 @@ class PackageDetailsScreen extends StatelessWidget {
                     top: 15,
                     right: 16,
                     child: _circleButton(
+                      context: context,
                       icon: Icons.bookmark_border,
                       onTap: () {},
                     ),
@@ -92,13 +78,12 @@ class PackageDetailsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // ================= TITLE =================
-
                     const Text(
                       'The Lind Boracay Resort',
                       style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w700,
-                        color: darkText,
+                        color: AppColors.darkHeading,
                       ),
                     ),
 
@@ -116,15 +101,15 @@ class PackageDetailsScreen extends StatelessWidget {
                           'The Lind Boracay, Boracay',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.grey,
+                            color: AppColors.secondaryGrey,
                           ),
                         ),
                         const Spacer(),
-                        Text(
+                        const Text(
                           '\$500/person',
                           style: TextStyle(
                             fontSize: 12,
-                            color: primaryBlue,
+                            color: AppColors.primaryBlue,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -139,7 +124,7 @@ class PackageDetailsScreen extends StatelessWidget {
                         Icon(
                           Icons.star,
                           size: 15,
-                          color: orange,
+                          color: AppColors.orangeAccent,
                         ),
                         SizedBox(width: 4),
                         Text(
@@ -154,7 +139,7 @@ class PackageDetailsScreen extends StatelessWidget {
                           '(2.4K Reviews)',
                           style: TextStyle(
                             fontSize: 10,
-                            color: Colors.grey,
+                            color: AppColors.secondaryGrey,
                           ),
                         ),
                       ],
@@ -163,15 +148,21 @@ class PackageDetailsScreen extends StatelessWidget {
                     const SizedBox(height: 18),
 
                     // ================= CHECK AVAILABILITY =================
-
                     SizedBox(
                       width: double.infinity,
                       height: 46,
                       child: OutlinedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const CheckAvailabilityScreen(),
+                            ),
+                          );
+                        },
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(
-                            color: primaryBlue,
+                            color: AppColors.primaryBlue,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(25),
@@ -180,7 +171,7 @@ class PackageDetailsScreen extends StatelessWidget {
                         child: const Text(
                           'Check Availability',
                           style: TextStyle(
-                            color: primaryBlue,
+                            color: AppColors.primaryBlue,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -191,16 +182,15 @@ class PackageDetailsScreen extends StatelessWidget {
                     const SizedBox(height: 25),
 
                     // ================= ABOUT =================
-
                     _heading('About Trip'),
 
                     const SizedBox(height: 10),
 
                     const Text(
                       'The Lind Boracay Resort has been selected as one '
-                          'of the best places for your perfect holiday. Enjoy '
-                          'beautiful views, comfortable accommodation and '
-                          'an unforgettable travel experience.',
+                      'of the best places for your perfect holiday. Enjoy '
+                      'beautiful views, comfortable accommodation and '
+                      'an unforgettable travel experience.',
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.6,
@@ -211,7 +201,6 @@ class PackageDetailsScreen extends StatelessWidget {
                     const SizedBox(height: 25),
 
                     // ================= INCLUDED =================
-
                     _heading("What's Included?"),
 
                     const SizedBox(height: 18),
@@ -220,20 +209,56 @@ class PackageDetailsScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         _includedItem(
-                          Icons.flight,
-                          'Flight',
+                          context: context,
+                          icon: Icons.flight,
+                          text: 'Flight',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const FlightDetailsScreen(),
+                              ),
+                            );
+                          },
                         ),
                         _includedItem(
-                          Icons.directions_car_outlined,
-                          'Transfer',
+                          context: context,
+                          icon: Icons.directions_car_outlined,
+                          text: 'Transfer',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const TransportDetailsScreen(),
+                              ),
+                            );
+                          },
                         ),
                         _includedItem(
-                          Icons.hotel_outlined,
-                          'Hotel',
+                          context: context,
+                          icon: Icons.hotel_outlined,
+                          text: 'Hotel',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const HotelDetailsScreen(),
+                              ),
+                            );
+                          },
                         ),
                         _includedItem(
-                          Icons.restaurant_outlined,
-                          'Food',
+                          context: context,
+                          icon: Icons.restaurant_outlined,
+                          text: 'Food',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const FoodDetailsScreen(),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -241,7 +266,6 @@ class PackageDetailsScreen extends StatelessWidget {
                     const SizedBox(height: 28),
 
                     // ================= IMAGES =================
-
                     _heading('Images and Videos'),
 
                     const SizedBox(height: 14),
@@ -252,21 +276,10 @@ class PackageDetailsScreen extends StatelessWidget {
                         scrollDirection: Axis.horizontal,
                         physics: const BouncingScrollPhysics(),
                         children: [
-                          _galleryImage(
-                            'assets/images/gallery_1.jpeg',
-                          ),
-                          _galleryImage(
-                            'assets/images/gallery_2.jpeg',
-                          ),
-
-                          // Video style thumbnail
-                          _videoThumbnail(
-                            'assets/images/gallery_3.jpeg',
-                          ),
-
-                          _galleryImage(
-                            'assets/images/gallery_3.jpeg',
-                          ),
+                          _galleryImage('assets/images/gallery_1.jpeg'),
+                          _galleryImage('assets/images/gallery_2.jpeg'),
+                          _videoThumbnail('assets/images/gallery_3.jpeg'),
+                          _galleryImage('assets/images/gallery_3.jpeg'),
                         ],
                       ),
                     ),
@@ -279,7 +292,7 @@ class PackageDetailsScreen extends StatelessWidget {
                         child: const Text(
                           'See all 16 Photos',
                           style: TextStyle(
-                            color: primaryBlue,
+                            color: AppColors.primaryBlue,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -290,7 +303,6 @@ class PackageDetailsScreen extends StatelessWidget {
                     const SizedBox(height: 15),
 
                     // ================= MAP =================
-
                     _heading('Check in Map'),
 
                     const SizedBox(height: 14),
@@ -306,12 +318,11 @@ class PackageDetailsScreen extends StatelessWidget {
                             height: 180,
                             fit: BoxFit.cover,
                           ),
-
                           Container(
                             width: 38,
                             height: 38,
                             decoration: const BoxDecoration(
-                              color: primaryBlue,
+                              color: AppColors.primaryBlue,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
@@ -343,12 +354,13 @@ class PackageDetailsScreen extends StatelessWidget {
       style: const TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w700,
-        color: darkText,
+        color: AppColors.darkHeading,
       ),
     );
   }
 
   Widget _circleButton({
+    required BuildContext context,
     required IconData icon,
     required VoidCallback onTap,
   }) {
@@ -364,40 +376,45 @@ class PackageDetailsScreen extends StatelessWidget {
         child: Icon(
           icon,
           size: 20,
-          color: darkText,
+          color: AppColors.darkHeading,
         ),
       ),
     );
   }
 
-  Widget _includedItem(
-      IconData icon,
-      String text,
-      ) {
-    return Column(
-      children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF3FAFF),
-            borderRadius: BorderRadius.circular(13),
+  Widget _includedItem({
+    required BuildContext context,
+    required IconData icon,
+    required String text,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3FAFF),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(
+              icon,
+              color: AppColors.primaryBlue,
+              size: 22,
+            ),
           ),
-          child: Icon(
-            icon,
-            color: primaryBlue,
-            size: 22,
+          const SizedBox(height: 7),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 10,
+              color: Color(0xFF697277),
+            ),
           ),
-        ),
-        const SizedBox(height: 7),
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 10,
-            color: Color(0xFF697277),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -437,7 +454,7 @@ class PackageDetailsScreen extends StatelessWidget {
                 backgroundColor: Colors.white,
                 child: Icon(
                   Icons.play_arrow,
-                  color: primaryBlue,
+                  color: AppColors.primaryBlue,
                   size: 20,
                 ),
               ),

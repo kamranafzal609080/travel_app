@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/widgets/primary_button.dart';
+import 'payment_screen.dart';
+
+class ConfirmationScreen extends StatefulWidget {
+  const ConfirmationScreen({super.key});
+
+  @override
+  State<ConfirmationScreen> createState() => _ConfirmationScreenState();
+}
+
+class _ConfirmationScreenState extends State<ConfirmationScreen> {
+  int persons = 2;
+  final double pricePerPerson = 520;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Confirmation',
+          style: TextStyle(
+            color: AppColors.darkHeading,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 20),
+            const Text(
+              'Your Trip',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppColors.darkHeading,
+              ),
+            ),
+            const SizedBox(height: 25),
+
+            _buildInfoSection(
+              label: 'Date :',
+              value: '07-10 June, 2023',
+              showEdit: true,
+            ),
+            const SizedBox(height: 25),
+
+            _buildInfoSection(
+              label: 'Place :',
+              value: 'East Evritania, Singapore',
+            ),
+            const SizedBox(height: 25),
+
+            _buildInfoSection(
+              label: 'Flight :',
+              value: 'Lufthansa Airlines',
+              showEdit: true,
+            ),
+            const SizedBox(height: 25),
+
+            _buildInfoSection(
+              label: 'Hotel :',
+              value: 'Swiming Pool Hotel',
+              showEdit: true,
+            ),
+            const SizedBox(height: 25),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Person :',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.secondaryGrey,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${persons.toString().padLeft(2, '0')} Persons',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.darkHeading,
+                      ),
+                    ),
+                  ],
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8F9FB),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      _counterButton(Icons.remove, () {
+                        if (persons > 1) setState(() => persons--);
+                      }),
+                      Text(
+                        persons.toString().padLeft(2, '0'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      _counterButton(Icons.add, () {
+                        setState(() => persons++);
+                      }),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Icon(Icons.info, size: 14, color: AppColors.secondaryGrey),
+                const SizedBox(width: 5),
+                const Text(
+                  'Every person you add it will be \$520',
+                  style: TextStyle(fontSize: 11, color: AppColors.secondaryGrey),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 40),
+            const Divider(color: AppColors.greyBorder),
+            const SizedBox(height: 20),
+            
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Total :',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: AppColors.secondaryGrey,
+                  ),
+                ),
+                Text(
+                  '\$${(persons * pricePerPerson).toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.darkHeading,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 40),
+
+            PrimaryButton(
+              text: 'Continue',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const PaymentScreen(),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 30),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoSection({
+    required String label,
+    required String value,
+    bool showEdit = false,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.secondaryGrey,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.darkHeading,
+              ),
+            ),
+          ],
+        ),
+        if (showEdit)
+          GestureDetector(
+            onTap: () {},
+            child: const Text(
+              'Edit',
+              style: TextStyle(
+                color: Color(0xFFFF5E5E),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _counterButton(IconData icon, VoidCallback onTap) {
+    return IconButton(
+      onPressed: onTap,
+      icon: Icon(icon, size: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      constraints: const BoxConstraints(),
+    );
+  }
+}
