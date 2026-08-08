@@ -10,6 +10,7 @@ class FlightTicketCard extends StatelessWidget {
   final String departureTime;
   final String arrivalTime;
   final String date;
+  final String? arrivalDate;
   final String airlineName;
   final String price;
   final Color? cutoutColor;
@@ -25,6 +26,7 @@ class FlightTicketCard extends StatelessWidget {
     required this.departureTime,
     required this.arrivalTime,
     required this.date,
+    this.arrivalDate,
     required this.airlineName,
     required this.price,
     this.cutoutColor,
@@ -143,7 +145,7 @@ class FlightTicketCard extends StatelessWidget {
                         style: const TextStyle(fontSize: 11, color: AppColors.secondaryGrey),
                       ),
                       Text(
-                        date,
+                        arrivalDate ?? date,
                         style: const TextStyle(fontSize: 11, color: AppColors.secondaryGrey),
                       ),
                     ],

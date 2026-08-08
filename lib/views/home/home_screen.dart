@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/views/flights/flight_list_screen.dart';
+import 'package:travel_app/views/places/popular_places_screen.dart';
+import 'package:travel_app/views/hotels/hotel_list_screen.dart';
+import 'package:travel_app/views/my_trip/my_trip_packages_screen.dart';
 import 'popular_packages_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -258,10 +261,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _categories() {
     final categories = [
-      ['assets/icons/package.png', 'Packages', const SizedBox()],
+      ['assets/icons/package.png', 'Packages', const PopularPackagesScreen()],
       ['assets/icons/flight.png', 'Flight', const FlightListScreen()],
-      ['assets/icons/places.png', 'Places', const SizedBox()],
-      ['assets/icons/hotel.png', 'Hotel', const SizedBox()],
+      ['assets/icons/places.png', 'Places', const PopularPlacesScreen()],
+      ['assets/icons/hotel.png', 'Hotel', const HotelListScreen()],
     ];
 
     return Row(
@@ -752,6 +755,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 setState(() {
                   selectedNav = index;
                 });
+                if (index == 1) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const MyTripPackagesScreen()),
+                  );
+                }
               },
               child: SizedBox(
                 width: 65,

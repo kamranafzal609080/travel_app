@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:travel_app/core/theme/app_colors.dart';
-import 'package:travel_app/widgets/flight_ticket_card.dart';
+import 'package:travel_app/views/booking/confirmation_screen.dart';
+import 'package:travel_app/views/booking/booking_success_screen.dart';
+import 'package:travel_app/views/booking/payment_screen.dart';
+import 'package:travel_app/views/flights/boarding_pass_screen.dart';
 import 'package:travel_app/widgets/primary_button.dart';
+import 'package:travel_app/widgets/flight_ticket_card.dart';
+import 'package:travel_app/core/theme/app_colors.dart';
 
 class SelectSeatScreen extends StatefulWidget {
   final Map<String, String> flightData;
@@ -95,7 +99,51 @@ class _SelectSeatScreenState extends State<SelectSeatScreen> {
                   PrimaryButton(
                     text: 'Continue',
                     onPressed: () {
-                      // Navigate to Screen 35
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ConfirmationScreen(
+                            title: 'Confirmation',
+                            categoryTitle: 'Your Flight',
+                            initialPersons: 2,
+                            pricePerPerson: 160,
+                            items: const [
+                              {
+                                'label': 'Date :',
+                                'value': '07 June, 19:00 GST',
+                                'showEdit': true,
+                              },
+                              {
+                                'label': 'From :',
+                                'value': 'New York, UA',
+                              },
+                              {
+                                'label': 'To :',
+                                'value': 'Singapore',
+                              },
+                              {
+                                'label': 'Flight :',
+                                'value': 'American Airlines',
+                                'showEdit': true,
+                              },
+                            ],
+                            nextScreen: PaymentScreen(
+                              nextScreen: BookingSuccessScreen(
+                                successTitle: 'Congratulations!',
+                                successMessage: 'Your flight has been booked! You will\nget your tickets on your mail or\ncheck your profile.',
+                                onViewReceipt: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const BoardingPassScreen(),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
                     },
                   ),
                   const SizedBox(height: 30),

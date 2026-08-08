@@ -4,12 +4,21 @@ import 'package:travel_app/widgets/primary_button.dart';
 import 'package:travel_app/views/home/home_screen.dart';
 
 class BookingSuccessScreen extends StatelessWidget {
-  const BookingSuccessScreen({super.key});
+  final String successTitle;
+  final String successMessage;
+  final VoidCallback? onViewReceipt;
+
+  const BookingSuccessScreen({
+    super.key,
+    this.successTitle = 'Congratulations!',
+    this.successMessage = 'Your tour has been booked! You will\nget your tickets on your mail or\ncheck your profile.',
+    this.onViewReceipt,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black.withValues(alpha: 0.5),
+      backgroundColor: Colors.white.withValues(alpha: 0.5),
       body: Center(
         child: Container(
           width: MediaQuery.of(context).size.width * 0.85,
@@ -29,8 +38,8 @@ class BookingSuccessScreen extends StatelessWidget {
                   Container(
                     width: 100,
                     height: 100,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF3FAFF),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF3FAFF),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -54,19 +63,19 @@ class BookingSuccessScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Congratulations!',
-                style: TextStyle(
+              Text(
+                successTitle,
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: AppColors.darkHeading,
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Your tour has been booked! You will\nget your tickets on your mail or\ncheck your profile.',
+              Text(
+                successMessage,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.secondaryGrey,
                   height: 1.5,
@@ -88,7 +97,7 @@ class BookingSuccessScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 52,
                 child: TextButton(
-                  onPressed: () {},
+                  onPressed: onViewReceipt ?? () {},
                   style: TextButton.styleFrom(
                     backgroundColor: const Color(0xFFF3FAFF),
                     shape: RoundedRectangleBorder(

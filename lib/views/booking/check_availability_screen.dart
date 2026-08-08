@@ -192,7 +192,29 @@ class _CheckAvailabilityScreenState extends State<CheckAvailabilityScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const ConfirmationScreen(),
+                            builder: (context) => const ConfirmationScreen(
+                              items: [
+                                {
+                                  'label': 'Date :',
+                                  'value': '07-10 June, 2023',
+                                  'showEdit': true,
+                                },
+                                {
+                                  'label': 'Place :',
+                                  'value': 'East Evritania, Singapore',
+                                },
+                                {
+                                  'label': 'Flight :',
+                                  'value': 'Lufthansa Airlines',
+                                  'showEdit': true,
+                                },
+                                {
+                                  'label': 'Hotel :',
+                                  'value': 'Swiming Pool Hotel',
+                                  'showEdit': true,
+                                },
+                              ],
+                            ),
                           ),
                         );
                       },

@@ -6,7 +6,12 @@ import 'scan_card_screen.dart';
 import 'booking_success_screen.dart';
 
 class SavedCardScreen extends StatelessWidget {
-  const SavedCardScreen({super.key});
+  final Widget? nextScreen;
+
+  const SavedCardScreen({
+    super.key,
+    this.nextScreen,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +231,9 @@ class SavedCardScreen extends StatelessWidget {
               text: 'Confirm',
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const BookingSuccessScreen()),
+                MaterialPageRoute(
+                  builder: (context) => nextScreen ?? const BookingSuccessScreen(),
+                ),
               ),
             ),
             const SizedBox(height: 30),

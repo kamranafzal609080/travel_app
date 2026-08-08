@@ -4,15 +4,35 @@ import 'package:travel_app/widgets/primary_button.dart';
 import 'payment_screen.dart';
 
 class ConfirmationScreen extends StatefulWidget {
-  const ConfirmationScreen({super.key});
+  final String title;
+  final String categoryTitle;
+  final List<Map<String, dynamic>> items;
+  final int initialPersons;
+  final double pricePerPerson;
+  final Widget? nextScreen;
+
+  const ConfirmationScreen({
+    super.key,
+    this.title = 'Confirmation',
+    this.categoryTitle = 'Your Trip',
+    this.items = const [],
+    this.initialPersons = 2,
+    this.pricePerPerson = 520,
+    this.nextScreen,
+  });
 
   @override
   State<ConfirmationScreen> createState() => _ConfirmationScreenState();
 }
 
 class _ConfirmationScreenState extends State<ConfirmationScreen> {
-  int persons = 2;
-  final double pricePerPerson = 520;
+  late int persons;
+
+  @override
+  void initState() {
+    super.initState();
+    persons = widget.initialPersons;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +45,9 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
           icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Confirmation',
-          style: TextStyle(
+        title: Text(
+          widget.title,
+          style: const TextStyle(
             color: AppColors.darkHeading,
             fontWeight: FontWeight.w700,
             fontSize: 18,
@@ -41,9 +61,9 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 20),
-            const Text(
-              'Your Trip',
-              style: TextStyle(
+            Text(
+              widget.categoryTitle,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppColors.darkHeading,
@@ -51,32 +71,16 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
             ),
             const SizedBox(height: 25),
 
-            _buildInfoSection(
-              label: 'Date :',
-              value: '07-10 June, 2023',
-              showEdit: true,
-            ),
-            const SizedBox(height: 25),
-
-            _buildInfoSection(
-              label: 'Place :',
-              value: 'East Evritania, Singapore',
-            ),
-            const SizedBox(height: 25),
-
-            _buildInfoSection(
-              label: 'Flight :',
-              value: 'Lufthansa Airlines',
-              showEdit: true,
-            ),
-            const SizedBox(height: 25),
-
-            _buildInfoSection(
-              label: 'Hotel :',
-              value: 'Swiming Pool Hotel',
-              showEdit: true,
-            ),
-            const SizedBox(height: 25),
+            ...widget.items.map((item) => Column(
+              children: [
+                _buildInfoSection(
+                  label: item['label'] ?? '',
+                  value: item['value'] ?? '',
+                  showEdit: item['showEdit'] ?? false,
+                ),
+                const SizedBox(height: 25),
+              ],
+            )),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -132,9 +136,9 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
               children: [
                 const Icon(Icons.info, size: 14, color: AppColors.secondaryGrey),
                 const SizedBox(width: 5),
-                const Text(
-                  'Every person you add it will be \$520',
-                  style: TextStyle(fontSize: 11, color: AppColors.secondaryGrey),
+                Text(
+                  'Every person you add it will be \$${widget.pricePerPerson.toInt()}',
+                  style: const TextStyle(fontSize: 11, color: AppColors.secondaryGrey),
                 ),
               ],
             ),
@@ -154,7 +158,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                   ),
                 ),
                 Text(
-                  '\$${(persons * pricePerPerson).toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                  '\$${(persons * widget.pricePerPerson).toInt().toString().replaceAllMapped(RegExp(r"(\d{1,3})(?=(\d{3})+(?!\d))"), (Match m) => "${m[1]},")}',
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
@@ -171,7 +175,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const PaymentScreen(),
+                    builder: (context) => widget.nextScreen ?? const PaymentScreen(),
                   ),
                 );
               },

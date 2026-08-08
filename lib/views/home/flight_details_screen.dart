@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/flight_card.dart';
-import 'package:travel_app/views/home/hotel_details_screen.dart';
 
 class FlightDetailsScreen extends StatelessWidget {
   const FlightDetailsScreen({super.key});
@@ -146,12 +145,6 @@ class FlightDetailsScreen extends StatelessWidget {
                     // Flight List
                     ..._flights.map((flight) => GestureDetector(
                       onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const HotelDetailsScreen(),
-                          ),
-                        );
                       },
                       child: FlightCard(flight: flight),
                     )),

@@ -6,7 +6,14 @@ import 'add_new_card_screen.dart';
 import 'scan_card_screen.dart';
 
 class PaymentScreen extends StatefulWidget {
-  const PaymentScreen({super.key});
+  final Widget? nextScreen;
+  final bool showExtraActions;
+
+  const PaymentScreen({
+    super.key,
+    this.nextScreen,
+    this.showExtraActions = true,
+  });
 
   @override
   State<PaymentScreen> createState() => _PaymentScreenState();
@@ -36,16 +43,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
         ),
         centerTitle: true,
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: IconButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const ScanCardScreen()),
+          if (widget.showExtraActions)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: IconButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ScanCardScreen()),
+                ),
+                icon: const Icon(Icons.qr_code_scanner, color: Color(0xFFFFB547)),
               ),
-              icon: const Icon(Icons.qr_code_scanner, color: Color(0xFFFFB547)),
             ),
-          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -65,20 +73,21 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     color: AppColors.darkHeading,
                   ),
                 ),
-                GestureDetector(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const AddNewCardScreen()),
-                  ),
-                  child: const Text(
-                    'Add New Card',
-                    style: TextStyle(
-                      color: AppColors.primaryBlue,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                if (widget.showExtraActions)
+                  GestureDetector(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const AddNewCardScreen()),
+                    ),
+                    child: const Text(
+                      'Add New Card',
+                      style: TextStyle(
+                        color: AppColors.primaryBlue,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 20),
@@ -220,7 +229,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
               text: 'Continue',
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const SavedCardScreen()),
+                MaterialPageRoute(
+                  builder: (context) => widget.nextScreen ?? const SavedCardScreen(),
+                ),
               ),
             ),
             const SizedBox(height: 30),
