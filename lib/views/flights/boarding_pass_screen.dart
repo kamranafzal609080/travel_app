@@ -9,18 +9,18 @@ class BoardingPassScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Boarding Pass',
           style: TextStyle(
-            color: AppColors.darkHeading,
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -37,12 +37,13 @@ class BoardingPassScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF7FF),
+                color: Theme.of(context).brightness == Brightness.dark 
+                    ? const Color(0xFF1E1E1E) : const Color(0xFFEAF7FF),
                 borderRadius: BorderRadius.circular(35),
               ),
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(28),
                 ),
                 child: Column(
@@ -58,7 +59,7 @@ class BoardingPassScreen extends StatelessWidget {
                             child: Icon(Icons.person, color: AppColors.primaryBlue),
                           ),
                           const SizedBox(width: 15),
-                          const Column(
+                          Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
@@ -66,11 +67,11 @@ class BoardingPassScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.darkHeading,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
-                              SizedBox(height: 2),
-                              Text(
+                              const SizedBox(height: 2),
+                              const Text(
                                 'Passenger',
                                 style: TextStyle(
                                   fontSize: 11,
@@ -90,7 +91,7 @@ class BoardingPassScreen extends StatelessWidget {
                     ),
 
                     // Dashed Line with Cutouts
-                    _buildTicketDivider(),
+                    _buildTicketDivider(context),
 
                     // Flight Info Section
                     Padding(
@@ -125,10 +126,10 @@ class BoardingPassScreen extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 5),
-                          const Row(
+                          Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              const Text(
                                 'New York',
                                 style: TextStyle(fontSize: 12, color: AppColors.secondaryGrey, fontWeight: FontWeight.w500),
                               ),
@@ -137,10 +138,10 @@ class BoardingPassScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.darkHeading,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
-                              Text(
+                              const Text(
                                 'Singapore',
                                 style: TextStyle(fontSize: 12, color: AppColors.secondaryGrey, fontWeight: FontWeight.w500),
                               ),
@@ -148,7 +149,7 @@ class BoardingPassScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 35),
                           // Times
-                          const Row(
+                          Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
@@ -156,7 +157,7 @@ class BoardingPassScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.darkHeading,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                               Text(
@@ -164,7 +165,7 @@ class BoardingPassScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.darkHeading,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                             ],
@@ -188,10 +189,10 @@ class BoardingPassScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              _buildDetailItem('Gate', 'B2'),
-                              _buildDetailItem('Seat', 'A1, A2'),
-                              _buildDetailItem('Flight No', 'RD8CV'),
-                              _buildDetailItem('Class', 'RD8CV'),
+                              _buildDetailItem('Gate', 'B2', context),
+                              _buildDetailItem('Seat', 'A1, A2', context),
+                              _buildDetailItem('Flight No', 'RD8CV', context),
+                              _buildDetailItem('Class', 'RD8CV', context),
                             ],
                           ),
                         ],
@@ -199,7 +200,7 @@ class BoardingPassScreen extends StatelessWidget {
                     ),
 
                     // Dashed Line with Cutouts
-                    _buildTicketDivider(),
+                    _buildTicketDivider(context),
 
                     // Barcode Section
                     const Padding(
@@ -269,7 +270,7 @@ class BoardingPassScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailItem(String label, String value) {
+  Widget _buildDetailItem(String label, String value, BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -280,17 +281,19 @@ class BoardingPassScreen extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
-            color: AppColors.darkHeading,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildTicketDivider() {
+  Widget _buildTicketDivider(BuildContext context) {
+    final cutoutColor = Theme.of(context).brightness == Brightness.dark 
+        ? const Color(0xFF1E1E1E) : const Color(0xFFEAF7FF);
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -304,9 +307,9 @@ class BoardingPassScreen extends StatelessWidget {
             Container(
               width: 14,
               height: 28,
-              decoration: const BoxDecoration(
-                color: Color(0xFFEAF7FF),
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: cutoutColor,
+                borderRadius: const BorderRadius.only(
                   topRight: Radius.circular(14),
                   bottomRight: Radius.circular(14),
                 ),
@@ -315,9 +318,9 @@ class BoardingPassScreen extends StatelessWidget {
             Container(
               width: 14,
               height: 28,
-              decoration: const BoxDecoration(
-                color: Color(0xFFEAF7FF),
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: cutoutColor,
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(14),
                   bottomLeft: Radius.circular(14),
                 ),

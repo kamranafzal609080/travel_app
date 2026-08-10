@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:travel_app/views/onboarding/OnboardingScreen2.dart';
 
 class OnboardingScreen1 extends StatelessWidget {
   const OnboardingScreen1({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF8ADCF2),
-              Color(0xFFE9FAFD),
-            ],
+            colors: isDark 
+              ? [const Color(0xFF00334E), const Color(0xFF001A26)]
+              : [const Color(0xFF8ADCF2), const Color(0xFFE9FAFD)],
           ),
         ),
         child: SafeArea(
@@ -25,23 +26,23 @@ class OnboardingScreen1 extends StatelessWidget {
               const SizedBox(height: 42),
 
               // Heading
-              const Text(
+              Text(
                 'Welcome Back!',
                 style: TextStyle(
                   fontSize: 27,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF102B3A),
+                  color: isDark ? Colors.white : const Color(0xFF102B3A),
                 ),
               ),
 
               const SizedBox(height: 12),
 
               // Subtitle
-              const Text(
+              Text(
                 'Explore the new experience with Tralto',
                 style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF698793),
+                  color: isDark ? Colors.white70 : const Color(0xFF698793),
                 ),
               ),
 
@@ -49,14 +50,20 @@ class OnboardingScreen1 extends StatelessWidget {
 
               // Email
               _socialButton(
-                icon: const Icon(
+                context: context,
+                icon: Icon(
                   Icons.mail_outline_rounded,
                   size: 21,
-                  color: Color(0xFF263238),
+                  color: Theme.of(context).brightness == Brightness.dark ? Colors.white : const Color(0xFF263238),
                 ),
                 text: 'Continue With Email',
                 onTap: () {
-                  // Login screen later
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const OnboardingScreen2(),
+                    ),
+                  );
                 },
               ),
 
@@ -64,6 +71,7 @@ class OnboardingScreen1 extends StatelessWidget {
 
               // Facebook
               _socialButton(
+                context: context,
                 icon: Image.asset(
                   'assets/icons/facebook.png',
                   width: 21,
@@ -77,6 +85,7 @@ class OnboardingScreen1 extends StatelessWidget {
 
               // Google
               _socialButton(
+                context: context,
                 icon: Image.asset(
                   'assets/icons/google.jpg',
                   width: 21,
@@ -108,7 +117,9 @@ class OnboardingScreen1 extends StatelessWidget {
     required Widget icon,
     required String text,
     required VoidCallback onTap,
+    required BuildContext context,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 36),
       child: SizedBox(
@@ -118,8 +129,8 @@ class OnboardingScreen1 extends StatelessWidget {
           onPressed: onTap,
           style: ElevatedButton.styleFrom(
             elevation: 0,
-            backgroundColor: Colors.white,
-            foregroundColor: const Color(0xFF263238),
+            backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+            foregroundColor: isDark ? Colors.white : const Color(0xFF263238),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(30),
             ),

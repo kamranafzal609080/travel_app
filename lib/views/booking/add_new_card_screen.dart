@@ -73,9 +73,9 @@ class _AddNewCardScreenState extends State<AddNewCardScreen> {
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.all(30),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(50),
                   topRight: Radius.circular(50),
                 ),
@@ -89,18 +89,18 @@ class _AddNewCardScreenState extends State<AddNewCardScreen> {
                       width: 50,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8E8E8),
+                        color: Theme.of(context).dividerColor,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
                   const SizedBox(height: 30),
-                  const Text(
+                  Text(
                     'Card Number',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.darkHeading,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 15),
@@ -108,9 +108,9 @@ class _AddNewCardScreenState extends State<AddNewCardScreen> {
                     height: 60,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: const Color(0xFFF1F1F1)),
+                      border: Border.all(color: Theme.of(context).dividerColor),
                     ),
                     child: Row(
                       children: [
@@ -119,12 +119,12 @@ class _AddNewCardScreenState extends State<AddNewCardScreen> {
                           width: 28,
                         ),
                         const SizedBox(width: 15),
-                        const Text(
+                        Text(
                           '● ● ● ●   ● ● ● ●   ● ● ● ●   9581',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.darkHeading,
+                            color: Theme.of(context).colorScheme.onSurface,
                             letterSpacing: 1.2,
                           ),
                         ),
@@ -138,21 +138,21 @@ class _AddNewCardScreenState extends State<AddNewCardScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Expires End',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.darkHeading,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             const SizedBox(height: 12),
                             Container(
                               height: 60,
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: Theme.of(context).colorScheme.surface,
                                 borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: const Color(0xFFF1F1F1)),
+                                border: Border.all(color: Theme.of(context).dividerColor),
                               ),
                               child: const TextField(
                                 textAlign: TextAlign.center,
@@ -171,21 +171,21 @@ class _AddNewCardScreenState extends State<AddNewCardScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'CVV',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.darkHeading,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             const SizedBox(height: 12),
                             Container(
                               height: 60,
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: Theme.of(context).colorScheme.surface,
                                 borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: const Color(0xFFF1F1F1)),
+                                border: Border.all(color: Theme.of(context).dividerColor),
                               ),
                               child: const TextField(
                                 textAlign: TextAlign.center,
@@ -210,7 +210,7 @@ class _AddNewCardScreenState extends State<AddNewCardScreen> {
                           width: 22,
                           height: 22,
                           decoration: BoxDecoration(
-                            color: saveAsPrimary ? AppColors.successGreen : Colors.white,
+                            color: saveAsPrimary ? AppColors.successGreen : Theme.of(context).colorScheme.surface,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: saveAsPrimary ? AppColors.successGreen : const Color(0xFFD1D5DB),

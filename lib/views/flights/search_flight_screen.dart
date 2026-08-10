@@ -30,18 +30,18 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Search Flight',
           style: TextStyle(
-            color: AppColors.darkHeading,
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -57,7 +57,7 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
             // TABS
             TabBar(
               controller: _tabController,
-              labelColor: AppColors.darkHeading,
+              labelColor: Theme.of(context).colorScheme.onSurface,
               unselectedLabelColor: AppColors.secondaryGrey,
               indicatorColor: AppColors.primaryBlue,
               indicatorWeight: 3,
@@ -91,9 +91,9 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFF1F1F1)),
+                      border: Border.all(color: Theme.of(context).dividerColor),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.08),
@@ -146,18 +146,19 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   '02 Persons',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.darkHeading,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8F9FB),
+                    color: Theme.of(context).brightness == Brightness.dark 
+                        ? const Color(0xFF2C2C2C) : const Color(0xFFF8F9FB),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -168,7 +169,7 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
                       const SizedBox(width: 10),
                       Text(
                         persons.toString().padLeft(2, '0'),
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.darkHeading),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Theme.of(context).colorScheme.onSurface),
                       ),
                       const SizedBox(width: 10),
                       _counterButton(Icons.add, () {
@@ -234,15 +235,15 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFF1F1F1)),
+            border: Border.all(color: Theme.of(context).dividerColor),
           ),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.darkHeading),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface),
             ),
           ),
         ),
@@ -275,7 +276,7 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: isSelected ? AppColors.darkHeading : const Color(0xFFB0B0B0),
+                color: isSelected ? Theme.of(context).colorScheme.onSurface : const Color(0xFFB0B0B0),
               ),
             ),
           ],
@@ -291,9 +292,9 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
         width: 28,
         height: 28,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFE8E8E8)),
+          border: Border.all(color: Theme.of(context).dividerColor),
         ),
         child: Icon(icon, size: 16, color: const Color(0xFF707070)),
       ),

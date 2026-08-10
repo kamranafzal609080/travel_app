@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/primary_button.dart';
+import 'package:travel_app/views/home/home_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -30,7 +31,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -47,13 +48,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     icon: const Icon(Icons.arrow_back),
                     padding: EdgeInsets.zero,
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Sign Up',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -64,20 +66,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
               const SizedBox(height: 22),
 
               // Temporary Tralto Logo
-              const Row(
+              Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.travel_explore,
                     color: AppColors.primaryBlue,
                     size: 29,
                   ),
-                  SizedBox(width: 7),
+                  const SizedBox(width: 7),
                   Text(
                     'TRALTO',
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.3,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -182,7 +185,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
               PrimaryButton(
                 text: 'Sign Up',
                 onPressed: () {
-                  // Backend later
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => const HomeScreen()),
+                    (route) => false,
+                  );
                 },
               ),
 
@@ -278,8 +285,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       padding: const EdgeInsets.only(left: 14),
       child: RichText(
         text: TextSpan(
-          style: const TextStyle(
-            color: AppColors.darkHeading,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -322,8 +329,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(28),
-        borderSide: const BorderSide(
-          color: AppColors.darkBorder,
+        borderSide: BorderSide(
+          color: Theme.of(context).primaryColor,
           width: 1.2,
         ),
       ),

@@ -25,18 +25,18 @@ class _PaymentScreenState extends State<PaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Payment',
           style: TextStyle(
-            color: AppColors.darkHeading,
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -65,12 +65,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Payment Method',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.darkHeading,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 if (widget.showExtraActions)
@@ -95,7 +95,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             _methodTile(
               title: 'Apple Pay',
               icon: Icons.apple,
-              iconColor: Colors.black,
+              iconColor: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
             _methodTile(
               title: 'PayPal',
@@ -121,12 +121,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 const SizedBox(width: 8),
-                const Text(
+                Text(
                   'Pay by Debit/ Credit Card',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.darkHeading,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ],
@@ -138,9 +138,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(25),
-                border: Border.all(color: const Color(0xFFF0F0F0)),
+                border: Border.all(color: Theme.of(context).dividerColor),
               ),
               child: Row(
                 children: [
@@ -150,12 +150,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     errorBuilder: (_, __, ___) => const Icon(Icons.credit_card, color: Color(0xFFFFB547)),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
+                  Text(
                     '● ● ● ●   ● ● ● ●   9581',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.darkHeading,
+                      color: Theme.of(context).colorScheme.onSurface,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -165,12 +165,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
             const SizedBox(height: 30),
 
-            const Text(
+            Text(
               'Add Voucher',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppColors.darkHeading,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 15),
@@ -179,9 +179,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
               height: 56,
               padding: const EdgeInsets.only(left: 20, right: 6),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: const Color(0xFFF0F0F0)),
+                border: Border.all(color: Theme.of(context).dividerColor),
               ),
               child: Row(
                 children: [
@@ -253,9 +253,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
         margin: const EdgeInsets.only(bottom: 15),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFF0F0F0)),
+          border: Border.all(color: Theme.of(context).dividerColor),
         ),
         child: Row(
           children: [
@@ -263,10 +263,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
             const SizedBox(width: 15),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: AppColors.darkHeading,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const Spacer(),

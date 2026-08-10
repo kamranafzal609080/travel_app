@@ -3,6 +3,9 @@ import 'package:travel_app/views/flights/flight_list_screen.dart';
 import 'package:travel_app/views/places/popular_places_screen.dart';
 import 'package:travel_app/views/hotels/hotel_list_screen.dart';
 import 'package:travel_app/views/my_trip/my_trip_packages_screen.dart';
+import 'package:travel_app/views/saved/saved_screen.dart';
+import 'package:travel_app/views/settings/settings_screen.dart';
+import 'package:travel_app/views/search/search_screen.dart';
 import 'popular_packages_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -18,12 +21,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final Color primaryBlue = const Color(0xFF129CF3);
   final Color orange = const Color(0xFFFFB547);
-  final Color darkText = const Color(0xFF17242C);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
       // ================= BOTTOM NAV =================
       bottomNavigationBar: _bottomNavigation(),
@@ -40,14 +42,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
               const SizedBox(height: 25),
 
-              // ================= TITLE =================
               Text(
                 'Explore The\nBeautiful World! ✈️',
                 style: TextStyle(
                   fontSize: 25,
                   height: 1.15,
                   fontWeight: FontWeight.w800,
-                  color: darkText,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
 
@@ -180,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: darkText,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
 
@@ -190,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: const Color(0xFFF8F8F8),
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
           ),
           child: const Icon(
@@ -210,27 +211,38 @@ class _HomeScreenState extends State<HomeScreen> {
     return Row(
       children: [
         Expanded(
-          child: Container(
-            height: 50,
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: const Color(0xFFE7E7E7),
+          child: GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SearchScreen()),
+              );
+            },
+            child: Container(
+              height: 50,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: const Color(0xFFE7E7E7),
+                ),
+                borderRadius: BorderRadius.circular(25),
               ),
-              borderRadius: BorderRadius.circular(25),
-            ),
-            child: const TextField(
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                prefixIcon: Icon(
-                  Icons.search,
-                  size: 20,
-                  color: Colors.grey,
-                ),
-                hintText: 'Search packages',
-                hintStyle: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 12,
-                ),
+              child: const Row(
+                children: [
+                  SizedBox(width: 15),
+                  Icon(
+                    Icons.search,
+                    size: 20,
+                    color: Colors.grey,
+                  ),
+                  SizedBox(width: 10),
+                  Text(
+                    'Search packages',
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -294,12 +306,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: BoxDecoration(
                   color: selected
                       ? const Color(0xFFEAF7FF)
-                      : Colors.white,
+                      : Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: selected
                         ? primaryBlue
-                        : const Color(0xFFE8E8E8),
+                        : Theme.of(context).dividerColor,
                   ),
                 ),
                 child: Image.asset(
@@ -341,7 +353,7 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: darkText,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const Spacer(),
@@ -476,7 +488,7 @@ class _HomeScreenState extends State<HomeScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: darkText,
+              color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
               fontSize: 12,
             ),
@@ -661,7 +673,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: darkText,
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
@@ -737,11 +749,11 @@ class _HomeScreenState extends State<HomeScreen> {
       top: false,
       child: Container(
         height: 70,
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
           border: Border(
             top: BorderSide(
-              color: Color(0xFFF0F0F0),
+              color: Theme.of(context).dividerColor,
             ),
           ),
         ),
@@ -759,6 +771,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => const MyTripPackagesScreen()),
+                  );
+                } else if (index == 2) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const SavedScreen()),
+                  );
+                } else if (index == 3) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => SettingsScreen()),
                   );
                 }
               },

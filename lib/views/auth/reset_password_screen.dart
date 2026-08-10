@@ -23,7 +23,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -39,18 +39,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     onPressed: () {
                       Navigator.pop(context);
                     },
-                    icon: const Icon(Icons.arrow_back),
+                    icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
                     padding: EdgeInsets.zero,
                     alignment: Alignment.centerLeft,
                   ),
 
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Security',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -61,12 +62,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
               const SizedBox(height: 28),
 
-              const Text(
+              Text(
                 'Reset Password',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.darkHeading,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
 
@@ -83,14 +84,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
               const SizedBox(height: 25),
 
-              const Padding(
-                padding: EdgeInsets.only(left: 14),
+              Padding(
+                padding: const EdgeInsets.only(left: 14),
                 child: Text(
                   'Email',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.blackText,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -122,8 +123,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(28),
-                    borderSide: const BorderSide(
-                      color: AppColors.darkBorder,
+                    borderSide: BorderSide(
+                      color: Theme.of(context).primaryColor,
                       width: 1.2,
                     ),
                   ),

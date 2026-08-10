@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/views/saved/saved_screen.dart';
+import 'package:travel_app/views/settings/settings_screen.dart';
+import '../profile/hamburger_menu_screen.dart';
 import 'package_trip_details_screen.dart';
 import 'my_trip_flight_screen.dart';
+import 'my_trip_hotel_screen.dart';
 
 class MyTripPackagesScreen extends StatefulWidget {
   const MyTripPackagesScreen({super.key});
@@ -31,7 +35,7 @@ class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       bottomNavigationBar: _bottomNavigation(),
       body: SafeArea(
         child: Column(
@@ -46,22 +50,30 @@ class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
                     radius: 22,
                     backgroundImage: AssetImage('assets/images/popular_package.jpeg'),
                   ),
-                  const Text(
+                  Text(
                     'MyTrip',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.darkHeading,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8F8F8),
-                      borderRadius: BorderRadius.circular(12),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const HamburgerMenuScreen()),
+                      );
+                    },
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.grid_view_rounded, size: 20),
                     ),
-                    child: const Icon(Icons.grid_view_rounded, size: 20),
                   ),
                 ],
               ),
@@ -133,9 +145,12 @@ class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
             context,
             MaterialPageRoute(builder: (context) => const MyTripFlightScreen()),
           );
+        } else if (index == 2) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const MyTripHotelScreen()),
+          );
         }
-        // index 0 is already selected
-        // index 2 (Hotel) will be implemented later
       },
       child: Column(
         children: [
@@ -144,13 +159,13 @@ class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
             height: 60,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFFEAF7FF) : Colors.white,
+              color: isSelected ? const Color(0xFFEAF7FF) : Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isSelected ? AppColors.primaryBlue : const Color(0xFFF0F0F0),
+                color: isSelected ? AppColors.primaryBlue : Theme.of(context).dividerColor,
               ),
             ),
-            child: Image.asset(iconPath, color: isSelected ? AppColors.primaryBlue : Colors.grey),
+            child: Image.asset(iconPath),
           ),
           const SizedBox(height: 8),
           Text(
@@ -275,11 +290,11 @@ class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
       top: false,
       child: Container(
         height: 70,
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
           border: Border(
             top: BorderSide(
-              color: Color(0xFFF0F0F0),
+              color: Theme.of(context).dividerColor,
             ),
           ),
         ),
@@ -292,6 +307,16 @@ class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
               onTap: () {
                 if (index == 0) {
                   Navigator.popUntil(context, (route) => route.isFirst);
+                } else if (index == 2) {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => const SavedScreen()),
+                  );
+                } else if (index == 3) {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => SettingsScreen()),
+                  );
                 }
               },
               child: SizedBox(

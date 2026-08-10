@@ -37,18 +37,18 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           widget.title,
-          style: const TextStyle(
-            color: AppColors.darkHeading,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -63,10 +63,10 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
             const SizedBox(height: 20),
             Text(
               widget.categoryTitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.darkHeading,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 25),
@@ -98,17 +98,18 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                     const SizedBox(height: 8),
                     Text(
                       '${persons.toString().padLeft(2, '0')} Persons',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.darkHeading,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ],
                 ),
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8F9FB),
+                    color: Theme.of(context).brightness == Brightness.dark 
+                        ? const Color(0xFF2C2C2C) : const Color(0xFFF8F9FB),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
@@ -118,9 +119,10 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                       }),
                       Text(
                         persons.toString().padLeft(2, '0'),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       _counterButton(Icons.add, () {
@@ -159,10 +161,10 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
                 ),
                 Text(
                   '\$${(persons * widget.pricePerPerson).toInt().toString().replaceAllMapped(RegExp(r"(\d{1,3})(?=(\d{3})+(?!\d))"), (Match m) => "${m[1]},")}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.darkHeading,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ],
@@ -208,10 +210,10 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: AppColors.darkHeading,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],

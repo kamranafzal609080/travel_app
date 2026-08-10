@@ -48,7 +48,7 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
             return Dialog(
               alignment: const Alignment(0.72, -0.62),
               insetPadding: const EdgeInsets.all(20),
-              backgroundColor: Colors.white,
+              backgroundColor: Theme.of(context).colorScheme.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -123,9 +123,9 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
           ),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: Color(0xFF20272B),
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],
@@ -136,7 +136,7 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -147,19 +147,20 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back,
                       size: 21,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Popular Packages',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF17242C),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -175,11 +176,11 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  const Text(
+                  Text(
                     'Result found (80)',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF40474B),
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const Spacer(),

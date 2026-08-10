@@ -23,18 +23,18 @@ class _SelectSeatScreenState extends State<SelectSeatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Select Your Seat',
           style: TextStyle(
-            color: AppColors.darkHeading,
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -66,12 +66,12 @@ class _SelectSeatScreenState extends State<SelectSeatScreen> {
                   
                   const SizedBox(height: 35),
                   
-                  const Text(
+                  Text(
                     'Economy Class',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.darkHeading,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   
@@ -86,11 +86,12 @@ class _SelectSeatScreenState extends State<SelectSeatScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _buildLegendItem('Available', Colors.white, border: true),
+                      _buildLegendItem('Available', Theme.of(context).colorScheme.surface, border: true),
                       const SizedBox(width: 20),
                       _buildLegendItem('Selected', AppColors.primaryBlue),
                       const SizedBox(width: 20),
-                      _buildLegendItem('Unavailable', const Color(0xFFE5F1FF)),
+                      _buildLegendItem('Unavailable', Theme.of(context).brightness == Brightness.dark 
+                          ? const Color(0xFF2C2C2C) : const Color(0xFFE5F1FF)),
                     ],
                   ),
                   
@@ -227,11 +228,12 @@ class _SelectSeatScreenState extends State<SelectSeatScreen> {
           color: isSelected 
               ? AppColors.primaryBlue 
               : isUnavailable 
-                  ? const Color(0xFFE5F1FF) 
-                  : Colors.white,
+                  ? (Theme.of(context).brightness == Brightness.dark 
+                      ? const Color(0xFF2C2C2C) : const Color(0xFFE5F1FF))
+                  : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
           border: (!isSelected && !isUnavailable) 
-              ? Border.all(color: const Color(0xFFF1F1F1)) 
+              ? Border.all(color: Theme.of(context).dividerColor) 
               : null,
         ),
         child: Center(
@@ -261,7 +263,7 @@ class _SelectSeatScreenState extends State<SelectSeatScreen> {
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(4),
-            border: border ? Border.all(color: const Color(0xFFF1F1F1)) : null,
+            border: border ? Border.all(color: Theme.of(context).dividerColor) : null,
           ),
         ),
         const SizedBox(width: 8),

@@ -50,7 +50,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -63,17 +63,18 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back),
+                    icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
                     padding: EdgeInsets.zero,
                   ),
 
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Security',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -84,11 +85,12 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
               const SizedBox(height: 28),
 
-              const Text(
+              Text(
                 'Verification',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
 
@@ -180,8 +182,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(25),
-            borderSide: const BorderSide(
-              color: AppColors.darkBorder,
+            borderSide: BorderSide(
+              color: Theme.of(context).primaryColor,
             ),
           ),
         ),

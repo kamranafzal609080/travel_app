@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/flight_ticket_card.dart';
 
 class TripFlightDetailsScreen extends StatelessWidget {
@@ -8,9 +7,9 @@ class TripFlightDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(30),
           topRight: Radius.circular(30),
         ),
@@ -28,21 +27,19 @@ class TripFlightDetailsScreen extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    border: Border.all(color: const Color(0xFFE8E8E8)),
+                    border: Border.all(color: Theme.of(context).dividerColor),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.close, size: 18),
+                  child: Icon(Icons.close, size: 18, color: Theme.of(context).colorScheme.onSurface),
                 ),
               ),
-              const Expanded(
-                child: Text(
-                  'Flight Details',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.darkHeading,
-                  ),
+              Text(
+                'Flight Details',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(width: 32), // Balance for close button

@@ -72,7 +72,7 @@ class _PopularPlacesScreenState extends State<PopularPlacesScreen> {
             return Dialog(
               alignment: const Alignment(0.85, -0.75),
               insetPadding: const EdgeInsets.all(20),
-              backgroundColor: Colors.white,
+              backgroundColor: Theme.of(context).colorScheme.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(15),
               ),
@@ -131,7 +131,7 @@ class _PopularPlacesScreenState extends State<PopularPlacesScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected ? AppColors.darkHeading : AppColors.secondaryGrey,
+                color: isSelected ? Theme.of(context).colorScheme.onSurface : AppColors.secondaryGrey,
               ),
             ),
           ],
@@ -143,18 +143,18 @@ class _PopularPlacesScreenState extends State<PopularPlacesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Popular Places',
           style: TextStyle(
-            color: AppColors.darkHeading,
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),

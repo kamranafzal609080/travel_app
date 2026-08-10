@@ -18,13 +18,13 @@ class BookingSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white.withValues(alpha: 0.5),
+      backgroundColor: Colors.black.withValues(alpha: 0.5),
       body: Center(
         child: Container(
           width: MediaQuery.of(context).size.width * 0.85,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(30),
           ),
           child: Column(
@@ -38,8 +38,9 @@ class BookingSuccessScreen extends StatelessWidget {
                   Container(
                     width: 100,
                     height: 100,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF3FAFF),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).brightness == Brightness.dark 
+                          ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -65,10 +66,10 @@ class BookingSuccessScreen extends StatelessWidget {
               const SizedBox(height: 24),
               Text(
                 successTitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.darkHeading,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 12),
@@ -99,7 +100,8 @@ class BookingSuccessScreen extends StatelessWidget {
                 child: TextButton(
                   onPressed: onViewReceipt ?? () {},
                   style: TextButton.styleFrom(
-                    backgroundColor: const Color(0xFFF3FAFF),
+                    backgroundColor: Theme.of(context).brightness == Brightness.dark 
+                        ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(26),
                     ),

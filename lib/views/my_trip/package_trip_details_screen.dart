@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'trip_flight_details_screen.dart';
-import 'trip_hotel_details_screen.dart';
+import 'trip_hotel_modal.dart';
 
 class PackageTripDetailsScreen extends StatelessWidget {
   final Map<String, dynamic> packageData;
@@ -14,7 +14,7 @@ class PackageTripDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           // ================= BACKGROUND IMAGE =================
@@ -38,9 +38,9 @@ class PackageTripDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 340), // Offset for overlap
                   Container(
                     width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(45),
                         topRight: Radius.circular(45),
                       ),
@@ -53,13 +53,13 @@ class PackageTripDetailsScreen extends StatelessWidget {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'Jammu And Kashmir',
                                 style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.darkHeading,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -131,10 +131,10 @@ class PackageTripDetailsScreen extends StatelessWidget {
                             const SizedBox(width: 4),
                             Text(
                               packageData['rating'] ?? '4.8',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.darkHeading,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -145,18 +145,18 @@ class PackageTripDetailsScreen extends StatelessWidget {
                         // FLIGHT INFO
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.calendar_today_rounded,
                               size: 16,
-                              color: AppColors.darkHeading,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                             const SizedBox(width: 10),
-                            const Text(
+                            Text(
                               'Flight :',
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.darkHeading,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -174,12 +174,12 @@ class PackageTripDetailsScreen extends StatelessWidget {
                         const SizedBox(height: 35),
 
                         // ================= ABOUT TRIP =================
-                        const Text(
+                        Text(
                           'About Trip',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.darkHeading,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
 
@@ -201,12 +201,12 @@ class PackageTripDetailsScreen extends StatelessWidget {
                         const SizedBox(height: 30),
 
                         // ================= WHAT'S INCLUDED =================
-                        const Text(
+                        Text(
                           "What's Included?",
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.darkHeading,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
 
@@ -216,6 +216,7 @@ class PackageTripDetailsScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             _includedItem(
+                              context: context,
                               icon: Icons.flight,
                               text: 'Flight',
                               onTap: () {
@@ -228,10 +229,12 @@ class PackageTripDetailsScreen extends StatelessWidget {
                               },
                             ),
                             _includedItem(
+                              context: context,
                               icon: Icons.directions_car_outlined,
                               text: 'Transfer',
                             ),
                             _includedItem(
+                              context: context,
                               icon: Icons.hotel_outlined,
                               text: 'Hotel',
                               onTap: () {
@@ -239,11 +242,12 @@ class PackageTripDetailsScreen extends StatelessWidget {
                                   context: context,
                                   isScrollControlled: true,
                                   backgroundColor: Colors.transparent,
-                                  builder: (context) => const TripHotelDetailsScreen(),
+                                  builder: (context) => const TripHotelModal(),
                                 );
                               },
                             ),
                             _includedItem(
+                              context: context,
                               icon: Icons.restaurant_outlined,
                               text: 'Food',
                             ),
@@ -253,12 +257,12 @@ class PackageTripDetailsScreen extends StatelessWidget {
                         const SizedBox(height: 30),
 
                         // ================= IMAGES AND VIDEOS =================
-                        const Text(
+                        Text(
                           'Image and Videos',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.darkHeading,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
 
@@ -273,7 +277,8 @@ class PackageTripDetailsScreen extends StatelessWidget {
                             width: double.infinity,
                             height: 48,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF3FAFF),
+                              color: Theme.of(context).brightness == Brightness.dark 
+                                  ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),
                               borderRadius: BorderRadius.circular(24),
                             ),
                             child: TextButton(
@@ -293,12 +298,12 @@ class PackageTripDetailsScreen extends StatelessWidget {
                         const SizedBox(height: 35),
 
                         // ================= CHECK IN MAP =================
-                        const Text(
+                        Text(
                           'Check in Map',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.darkHeading,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
 
@@ -394,13 +399,13 @@ class PackageTripDetailsScreen extends StatelessWidget {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.9),
+          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
           shape: BoxShape.circle,
         ),
         child: Icon(
           icon,
           size: 20,
-          color: AppColors.darkHeading,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
     );
@@ -441,6 +446,7 @@ class PackageTripDetailsScreen extends StatelessWidget {
   }
 
   Widget _includedItem({
+    required BuildContext context,
     required IconData icon,
     required String text,
     VoidCallback? onTap,
@@ -453,7 +459,8 @@ class PackageTripDetailsScreen extends StatelessWidget {
             width: 58,
             height: 58,
             decoration: BoxDecoration(
-              color: const Color(0xFFF3FAFF),
+              color: Theme.of(context).brightness == Brightness.dark 
+                  ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),
               borderRadius: BorderRadius.circular(15),
             ),
             child: Icon(

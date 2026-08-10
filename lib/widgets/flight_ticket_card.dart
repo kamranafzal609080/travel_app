@@ -40,7 +40,7 @@ class FlightTicketCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
@@ -96,10 +96,10 @@ class FlightTicketCard extends StatelessWidget {
                       ),
                       Text(
                         duration,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.darkHeading,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       Text(
@@ -117,18 +117,18 @@ class FlightTicketCard extends StatelessWidget {
                     children: [
                       Text(
                         departureTime,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.darkHeading,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       Text(
                         arrivalTime,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.darkHeading,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -157,9 +157,9 @@ class FlightTicketCard extends StatelessWidget {
             // Divider with side cutouts
             Row(
               children: [
-                _cutout(isLeft: true),
+                _cutout(isLeft: true, context: context),
                 const Expanded(child: _DashedLine()),
-                _cutout(isLeft: false),
+                _cutout(isLeft: false, context: context),
               ],
             ),
 
@@ -170,8 +170,9 @@ class FlightTicketCard extends StatelessWidget {
                   Container(
                     width: 34,
                     height: 34,
-                    decoration: const BoxDecoration(
-                      color: AppColors.backgroundLightBlue,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).brightness == Brightness.dark 
+                          ? const Color(0xFF2C2C2C) : AppColors.backgroundLightBlue,
                       shape: BoxShape.circle,
                     ),
                     child: const Center(
@@ -185,19 +186,19 @@ class FlightTicketCard extends StatelessWidget {
                   const SizedBox(width: 10),
                   Text(
                     airlineName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.darkHeading,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const Spacer(),
                   Text(
                     '\$$price',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.darkHeading,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -240,12 +241,12 @@ class FlightTicketCard extends StatelessWidget {
     );
   }
 
-  Widget _cutout({required bool isLeft}) {
+  Widget _cutout({required bool isLeft, required BuildContext context}) {
     return Container(
       width: 10,
       height: 20,
       decoration: BoxDecoration(
-        color: cutoutColor ?? Colors.white,
+        color: cutoutColor ?? Theme.of(context).scaffoldBackgroundColor,
         borderRadius: BorderRadius.only(
           topRight: isLeft ? const Radius.circular(10) : Radius.zero,
           bottomRight: isLeft ? const Radius.circular(10) : Radius.zero,

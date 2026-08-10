@@ -29,6 +29,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
       barrierDismissible: false,
       builder: (dialogContext) {
         return Dialog(
+          backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
@@ -42,16 +43,17 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                   width: 90,
                   height: 90,
                   decoration: BoxDecoration(
-                    color: AppColors.backgroundLightBlue,
+                    color: Theme.of(context).brightness == Brightness.dark 
+                        ? const Color(0xFF2C2C2C) : AppColors.backgroundLightBlue,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.phone_android_rounded,
                         size: 62,
-                        color: AppColors.darkBorder,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                       Positioned(
                         right: 7,
@@ -75,12 +77,12 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
 
                 const SizedBox(height: 22),
 
-                const Text(
+                Text(
                   'Password Updated!',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.darkHeading,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
 
@@ -154,7 +156,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -168,16 +170,17 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back),
+                    icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
                     padding: EdgeInsets.zero,
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Security',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -187,12 +190,12 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
 
               const SizedBox(height: 28),
 
-              const Text(
+              Text(
                 'New Password',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.darkHeading,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
 
@@ -264,8 +267,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
           children: [
             TextSpan(
               text: text,
-              style: const TextStyle(
-                color: AppColors.blackText,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -325,8 +328,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(
-            color: AppColors.darkBorder,
+          borderSide: BorderSide(
+            color: Theme.of(context).primaryColor,
             width: 1.2,
           ),
         ),

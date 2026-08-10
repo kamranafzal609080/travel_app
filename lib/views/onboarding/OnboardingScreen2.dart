@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:travel_app/views/auth/sign_in_screen.dart';
 
 class OnboardingScreen2 extends StatelessWidget {
   const OnboardingScreen2({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -15,17 +17,23 @@ class OnboardingScreen2 extends StatelessWidget {
             fit: BoxFit.cover,
           ),
 
-          // Light overlay at top for readability
+          // Overlay for readability
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.center,
-                colors: [
-                  Color(0xF5FFFFFF),
-                  Color(0xBFFFFFFF),
-                  Colors.transparent,
-                ],
+                colors: isDark 
+                  ? [
+                    const Color(0xF5121212),
+                    const Color(0xBF121212),
+                    Colors.transparent,
+                  ]
+                  : [
+                    const Color(0xF5FFFFFF),
+                    const Color(0xBFFFFFFF),
+                    Colors.transparent,
+                  ],
               ),
             ),
           ),
@@ -35,39 +43,48 @@ class OnboardingScreen2 extends StatelessWidget {
               children: [
                 const SizedBox(height: 45),
 
-                const Text(
+                Text(
                   'Welcome Back!',
                   style: TextStyle(
                     fontSize: 27,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF14232B),
+                    color: isDark ? Colors.white : const Color(0xFF14232B),
                   ),
                 ),
 
                 const SizedBox(height: 12),
 
-                const Text(
+                Text(
                   'Explore the new experience with Tralto',
                   style: TextStyle(
                     fontSize: 14,
-                    color: Color(0xFF74848B),
+                    color: isDark ? Colors.white70 : const Color(0xFF74848B),
                   ),
                 ),
 
                 const SizedBox(height: 30),
 
                 _button(
+                  context: context,
                   icon: const Icon(
                     Icons.mail_outline_rounded,
                     size: 21,
                   ),
                   text: 'Continue With Email',
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SignInScreen(),
+                      ),
+                    );
+                  },
                 ),
 
                 const SizedBox(height: 12),
 
                 _button(
+                  context: context,
                   icon: Image.asset(
                     'assets/icons/google.jpg',
                     width: 21,
@@ -88,7 +105,9 @@ class OnboardingScreen2 extends StatelessWidget {
     required Widget icon,
     required String text,
     required VoidCallback onPressed,
+    required BuildContext context,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 36),
       child: SizedBox(
@@ -98,8 +117,8 @@ class OnboardingScreen2 extends StatelessWidget {
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
             elevation: 0,
-            backgroundColor: Colors.white,
-            foregroundColor: const Color(0xFF263238),
+            backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+            foregroundColor: isDark ? Colors.white : const Color(0xFF263238),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(28),
             ),

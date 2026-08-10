@@ -21,7 +21,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           // ================= BACKGROUND IMAGE =================
@@ -45,9 +45,9 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                   const SizedBox(height: 340), // Offset for overlap
                   Container(
                     width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(45),
                         topRight: Radius.circular(45),
                       ),
@@ -63,15 +63,15 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                             Expanded(
                               child: Text(
                                 widget.placeData['title'],
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.darkHeading,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 15),
-                            _bookmarkButton(),
+                            _bookmarkButton(context),
                           ],
                         ),
 
@@ -138,10 +138,10 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                             const SizedBox(width: 4),
                             Text(
                               widget.placeData['rating'].toString(),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.darkHeading,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -152,10 +152,10 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                         // ================= ABOUT =================
                         Text(
                           'About ${widget.placeData['title'].split(' ').take(2).join(' ')}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.darkHeading,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
 
@@ -176,12 +176,12 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                         const SizedBox(height: 30),
 
                         // ================= IMAGES AND VIDEOS =================
-                        const Text(
+                        Text(
                           'Image and Videos',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.darkHeading,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
 
@@ -198,7 +198,8 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                               width: double.infinity,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF3FAFF),
+                                color: Theme.of(context).brightness == Brightness.dark 
+                                    ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),
                                 borderRadius: BorderRadius.circular(24),
                               ),
                               child: TextButton(
@@ -215,12 +216,12 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                             ),
                           ),
                           const SizedBox(height: 35),
-                          const Text(
+                          Text(
                             'Check in Map',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.darkHeading,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           const SizedBox(height: 15),
@@ -262,6 +263,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
             top: MediaQuery.of(context).padding.top + 10,
             left: 20,
             child: _circleButton(
+              context: context,
               icon: Icons.arrow_back,
               onTap: () => Navigator.pop(context),
             ),
@@ -274,6 +276,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
   Widget _circleButton({
     required IconData icon,
     required VoidCallback onTap,
+    required BuildContext context,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -281,26 +284,26 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.9),
+          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
           shape: BoxShape.circle,
         ),
         child: Icon(
           icon,
           size: 20,
-          color: AppColors.darkHeading,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
     );
   }
 
-  Widget _bookmarkButton() {
+  Widget _bookmarkButton(BuildContext context) {
     return Container(
       width: 34,
       height: 34,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFEAF7FF), width: 1.5),
+        border: Border.all(color: Theme.of(context).dividerColor, width: 1.5),
       ),
       child: const Icon(
         Icons.bookmark_border,

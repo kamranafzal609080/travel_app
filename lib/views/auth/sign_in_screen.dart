@@ -3,6 +3,7 @@ import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 import 'package:travel_app/views/auth/reset_password_screen.dart';
 import 'package:travel_app/views/auth/sign_up_screen.dart';
+import 'package:travel_app/views/home/home_screen.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -28,7 +29,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -46,13 +47,14 @@ class _SignInScreenState extends State<SignInScreen> {
                     padding: EdgeInsets.zero,
                     alignment: Alignment.centerLeft,
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Sign In',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -63,20 +65,21 @@ class _SignInScreenState extends State<SignInScreen> {
               const SizedBox(height: 32),
 
               // Temporary Tralto logo
-              const Row(
+              Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.travel_explore,
                     color: AppColors.primaryBlue,
                     size: 30,
                   ),
-                  SizedBox(width: 7),
+                  const SizedBox(width: 7),
                   Text(
                     'TRALTO',
                     style: TextStyle(
                       fontSize: 23,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.5,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -95,11 +98,12 @@ class _SignInScreenState extends State<SignInScreen> {
               const SizedBox(height: 28),
 
               // Email
-              const Text(
+              Text(
                 'Email',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
 
@@ -117,11 +121,12 @@ class _SignInScreenState extends State<SignInScreen> {
               const SizedBox(height: 20),
 
               // Password
-              const Text(
+              Text(
                 'Password',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
 
@@ -199,7 +204,11 @@ class _SignInScreenState extends State<SignInScreen> {
               PrimaryButton(
                 text: 'Sign In',
                 onPressed: () {
-                  // Backend later
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => const HomeScreen()),
+                    (route) => false,
+                  );
                 },
               ),
 
@@ -324,8 +333,8 @@ class _SignInScreenState extends State<SignInScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(28),
-        borderSide: const BorderSide(
-          color: AppColors.darkBorder,
+        borderSide: BorderSide(
+          color: Theme.of(context).primaryColor,
           width: 1.2,
         ),
       ),

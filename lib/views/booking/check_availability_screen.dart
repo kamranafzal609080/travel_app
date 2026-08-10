@@ -14,7 +14,8 @@ class _CheckAvailabilityScreenState extends State<CheckAvailabilityScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F4F5),
+      backgroundColor: Theme.of(context).brightness == Brightness.dark 
+          ? const Color(0xFF121212) : const Color(0xFFF2F4F5),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -43,9 +44,9 @@ class _CheckAvailabilityScreenState extends State<CheckAvailabilityScreen> {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(40),
                     topRight: Radius.circular(40),
                   ),
@@ -63,24 +64,25 @@ class _CheckAvailabilityScreenState extends State<CheckAvailabilityScreen> {
                             width: 36,
                             height: 36,
                             decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.surface,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFFE8E8E8)),
+                              border: Border.all(color: Theme.of(context).dividerColor),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.close,
                               size: 18,
-                              color: AppColors.darkHeading,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Check Availability',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.darkHeading,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -94,9 +96,9 @@ class _CheckAvailabilityScreenState extends State<CheckAvailabilityScreen> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(25),
-                        border: Border.all(color: const Color(0xFFF1F1F1)),
+                        border: Border.all(color: Theme.of(context).dividerColor),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.02),
@@ -110,20 +112,20 @@ class _CheckAvailabilityScreenState extends State<CheckAvailabilityScreen> {
                           // Calendar Header
                           Row(
                             children: [
-                              const Text(
+                              Text(
                                 'June 2023',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.darkHeading,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(Icons.keyboard_arrow_right, size: 20, color: AppColors.darkHeading),
+                              Icon(Icons.keyboard_arrow_right, size: 20, color: Theme.of(context).colorScheme.onSurface),
                               const Spacer(),
-                              const Icon(Icons.keyboard_arrow_left, size: 24, color: AppColors.darkHeading),
+                              Icon(Icons.keyboard_arrow_left, size: 24, color: Theme.of(context).colorScheme.onSurface),
                               const SizedBox(width: 20),
-                              const Icon(Icons.keyboard_arrow_right, size: 24, color: AppColors.darkHeading),
+                              Icon(Icons.keyboard_arrow_right, size: 24, color: Theme.of(context).colorScheme.onSurface),
                             ],
                           ),
                           const SizedBox(height: 25),
@@ -159,12 +161,12 @@ class _CheckAvailabilityScreenState extends State<CheckAvailabilityScreen> {
                     // Selection Summary
                     Row(
                       children: [
-                        const Text(
+                        Text(
                           'June 2023 : 4 Days',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.darkHeading,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         const Spacer(),
@@ -321,7 +323,7 @@ class _CheckAvailabilityScreenState extends State<CheckAvailabilityScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(

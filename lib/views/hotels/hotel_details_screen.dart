@@ -29,7 +29,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           // ================= BACKGROUND IMAGE =================
@@ -55,9 +55,9 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                   const SizedBox(height: 340), // Offset for overlap
                   Container(
                     width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(45),
                         topRight: Radius.circular(45),
                       ),
@@ -73,10 +73,10 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                             Expanded(
                               child: Text(
                                 widget.hotelData['hotelName'] ?? 'The Enchanted Garden',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.darkHeading,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -89,10 +89,10 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                             const SizedBox(width: 4),
                             Text(
                               widget.hotelData['rating']?.toString() ?? '4.6',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.darkHeading,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -149,12 +149,12 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               'Facility',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.darkHeading,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             TextButton(
@@ -186,12 +186,12 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                         const SizedBox(height: 35),
 
                         // ================= ABOUT =================
-                        const Text(
+                        Text(
                           'About Hotel',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.darkHeading,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
 
@@ -212,12 +212,12 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                         const SizedBox(height: 30),
 
                         // ================= IMAGES AND VIDEOS =================
-                        const Text(
+                        Text(
                           'Image and Videos',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.darkHeading,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
 
@@ -234,7 +234,8 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                               width: double.infinity,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF3FAFF),
+                                color: Theme.of(context).brightness == Brightness.dark 
+                                    ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),
                                 borderRadius: BorderRadius.circular(24),
                               ),
                               child: TextButton(
@@ -251,12 +252,12 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                             ),
                           ),
                           const SizedBox(height: 35),
-                          const Text(
+                          Text(
                             'Check in Map',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.darkHeading,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           const SizedBox(height: 15),
@@ -332,13 +333,13 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.9),
+          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
           shape: BoxShape.circle,
         ),
         child: Icon(
           icon,
           size: 20,
-          color: AppColors.darkHeading,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
     );
@@ -349,7 +350,7 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
       width: 38,
       height: 38,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.9),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
         shape: BoxShape.circle,
       ),
       child: const Icon(
@@ -367,7 +368,8 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
           width: 60,
           height: 60,
           decoration: BoxDecoration(
-            color: const Color(0xFFF3FAFF),
+            color: Theme.of(context).brightness == Brightness.dark 
+                ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),
             borderRadius: BorderRadius.circular(15),
           ),
           child: Icon(

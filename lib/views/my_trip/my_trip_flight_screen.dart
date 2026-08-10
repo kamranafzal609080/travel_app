@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/flight_ticket_card.dart';
+import 'package:travel_app/views/saved/saved_screen.dart';
 import 'my_trip_packages_screen.dart';
+import 'my_trip_hotel_screen.dart';
+import 'trip_boarding_pass_screen.dart';
 
 class MyTripFlightScreen extends StatefulWidget {
   const MyTripFlightScreen({super.key});
@@ -45,7 +48,7 @@ class _MyTripFlightScreenState extends State<MyTripFlightScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       bottomNavigationBar: _bottomNavigation(),
       body: SafeArea(
         child: Column(
@@ -60,19 +63,19 @@ class _MyTripFlightScreenState extends State<MyTripFlightScreen> {
                     radius: 22,
                     backgroundImage: AssetImage('assets/images/popular_package.jpeg'),
                   ),
-                  const Text(
+                  Text(
                     'MyTrip',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.darkHeading,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   Container(
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8F8F8),
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(Icons.grid_view_rounded, size: 20),
@@ -129,9 +132,14 @@ class _MyTripFlightScreenState extends State<MyTripFlightScreen> {
                     arrivalDate: flight['arrivalDate'],
                     airlineName: flight['airlineName']!,
                     price: flight['price']!,
-                    cutoutColor: Colors.white,
+                    cutoutColor: Theme.of(context).scaffoldBackgroundColor,
                     onTap: () {
-                      // Navigate to Screen 55 later
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const TripBoardingPassScreen(),
+                        ),
+                      );
                     },
                   );
                 },
@@ -152,9 +160,12 @@ class _MyTripFlightScreenState extends State<MyTripFlightScreen> {
             context,
             MaterialPageRoute(builder: (context) => const MyTripPackagesScreen()),
           );
+        } else if (index == 2) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const MyTripHotelScreen()),
+          );
         }
-        // index 1 is already selected
-        // index 2 (Hotel) will be implemented later
       },
       child: Column(
         children: [
@@ -163,13 +174,13 @@ class _MyTripFlightScreenState extends State<MyTripFlightScreen> {
             height: 60,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFFEAF7FF) : Colors.white,
+              color: isSelected ? const Color(0xFFEAF7FF) : Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isSelected ? AppColors.primaryBlue : const Color(0xFFF0F0F0),
+                color: isSelected ? AppColors.primaryBlue : Theme.of(context).dividerColor,
               ),
             ),
-            child: Image.asset(iconPath, color: isSelected ? AppColors.primaryBlue : Colors.grey),
+            child: Image.asset(iconPath),
           ),
           const SizedBox(height: 8),
           Text(
@@ -197,11 +208,11 @@ class _MyTripFlightScreenState extends State<MyTripFlightScreen> {
       top: false,
       child: Container(
         height: 70,
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
           border: Border(
             top: BorderSide(
-              color: Color(0xFFF0F0F0),
+              color: Theme.of(context).dividerColor,
             ),
           ),
         ),
@@ -214,8 +225,12 @@ class _MyTripFlightScreenState extends State<MyTripFlightScreen> {
               onTap: () {
                 if (index == 0) {
                   Navigator.popUntil(context, (route) => route.isFirst);
+                } else if (index == 2) {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => const SavedScreen()),
+                  );
                 }
-                // Other nav actions later
               },
               child: SizedBox(
                 width: 65,

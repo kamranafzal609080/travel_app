@@ -43,18 +43,18 @@ class _FlightListScreenState extends State<FlightListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Flights',
           style: TextStyle(
-            color: AppColors.darkHeading,
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -63,7 +63,7 @@ class _FlightListScreenState extends State<FlightListScreen> {
         actions: [
           IconButton(
             onPressed: () {},
-            icon: const Icon(Icons.search, color: AppColors.darkHeading),
+            icon: Icon(Icons.search, color: Theme.of(context).colorScheme.onSurface),
           ),
         ],
       ),
@@ -76,9 +76,11 @@ class _FlightListScreenState extends State<FlightListScreen> {
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 24),
-              decoration: const BoxDecoration(
-                color: AppColors.primaryBlue,
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: Theme.of(context).brightness == Brightness.dark 
+                    ? Theme.of(context).colorScheme.surface 
+                    : AppColors.primaryBlue,
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(35),
                   topRight: Radius.circular(35),
                 ),
@@ -143,7 +145,9 @@ class _FlightListScreenState extends State<FlightListScreen> {
                           date: flight['date']!,
                           airlineName: flight['airlineName']!,
                           price: flight['price']!,
-                          cutoutColor: AppColors.primaryBlue,
+                          cutoutColor: Theme.of(context).brightness == Brightness.dark 
+                              ? Theme.of(context).colorScheme.surface 
+                              : AppColors.primaryBlue,
                           onTap: () {
                             Navigator.push(
                               context,
@@ -190,7 +194,7 @@ class _FlightListScreenState extends State<FlightListScreen> {
               decoration: BoxDecoration(
                 color: isSelected ? AppColors.successGreen : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
-                border: isSelected ? null : Border.all(color: const Color(0xFFF1F1F1)),
+                border: isSelected ? null : Border.all(color: Theme.of(context).dividerColor),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -208,7 +212,7 @@ class _FlightListScreenState extends State<FlightListScreen> {
                     dates[index]['date']!,
                     style: TextStyle(
                       fontSize: 16,
-                      color: isSelected ? Colors.white : AppColors.darkHeading,
+                      color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
