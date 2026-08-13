@@ -1,8 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/views/auth/sign_in_screen.dart';
+import 'package:travel_app/services/auth_service.dart';
+import 'package:travel_app/views/home/home_screen.dart';
 
 class OnboardingScreen2 extends StatelessWidget {
   const OnboardingScreen2({super.key});
+
+  Future<void> _handleGoogleSignIn(BuildContext context) async {
+    final authService = AuthService();
+    final result = await authService.signInWithGoogle();
+
+    if (context.mounted) {
+      if (result['success'] == true) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          (route) => false,
+        );
+      } else {
+        if (result['message'] != 'Sign in cancelled by user.') {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(result['message'])),
+          );
+        }
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +114,7 @@ class OnboardingScreen2 extends StatelessWidget {
                     height: 21,
                   ),
                   text: 'Continue With Google',
-                  onPressed: () {},
+                  onPressed: () => _handleGoogleSignIn(context),
                 ),
               ],
             ),

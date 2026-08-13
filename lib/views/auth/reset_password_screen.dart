@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/primary_button.dart';
-import 'package:travel_app/views/auth/verification_screen.dart';
+import 'package:travel_app/services/auth_service.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -13,11 +13,132 @@ class ResetPasswordScreen extends StatefulWidget {
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final emailController = TextEditingController();
+  final _authService = AuthService();
+  bool _isLoading = false;
 
   @override
   void dispose() {
     emailController.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleContinue() async {
+    final email = emailController.text.trim();
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter your email')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    final result = await _authService.sendPasswordResetEmail(email);
+
+    if (mounted) {
+      setState(() => _isLoading = false);
+
+      if (result['success'] == true) {
+        _showResetLinkSentDialog();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result['message'] ?? 'Failed to send reset email')),
+        );
+      }
+    }
+  }
+
+  void _showResetLinkSentDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 90,
+                  height: 90,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF2C2C2C)
+                        : AppColors.backgroundLightBlue,
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Icon(
+                        Icons.mail_outline_rounded,
+                        size: 50,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                      Positioned(
+                        right: 7,
+                        bottom: 15,
+                        child: Container(
+                          padding: const EdgeInsets.all(5),
+                          decoration: const BoxDecoration(
+                            color: AppColors.successGreen,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.check,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                Text(
+                  'Reset Link Sent',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                const Text(
+                  "We've sent a password reset link to your email address. Please check your inbox and click the link to continue.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.5,
+                    color: AppColors.secondaryGrey,
+                  ),
+                ),
+
+                const SizedBox(height: 32),
+
+                PrimaryButton(
+                  text: 'Back to Sign In',
+                  height: 48,
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    Navigator.of(context).pop();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -101,6 +222,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               TextField(
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
+                enabled: !_isLoading,
                 decoration: InputDecoration(
                   hintText: 'Type your email',
                   hintStyle: const TextStyle(
@@ -135,16 +257,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
               PrimaryButton(
                 text: 'Continue',
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => VerificationScreen(
-                        email: emailController.text.trim(),
-                      ),
-                    ),
-                  );
-                },
+                onPressed: _isLoading ? null : _handleContinue,
+                isLoading: _isLoading,
               ),
 
               const SizedBox(height: 25),

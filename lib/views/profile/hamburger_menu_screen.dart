@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 // Adjust this import path to match where MyProfileScreen actually lives
 // in your project.
 import 'package:travel_app/views/auth/sign_in_screen.dart';
+import 'package:travel_app/services/auth_service.dart';
 import 'my_profile_screen.dart';
 
 class HamburgerMenuScreen extends StatelessWidget {
@@ -143,12 +144,15 @@ class HamburgerMenuScreen extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(bottom: 32 * scale),
                     child: InkWell(
-                      onTap: () {
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(builder: (context) => const SignInScreen()),
-                          (route) => false,
-                        );
+                      onTap: () async {
+                        await AuthService().signOut();
+                        if (context.mounted) {
+                          Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute(builder: (context) => const SignInScreen()),
+                            (route) => false,
+                          );
+                        }
                       },
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/primary_button.dart';
+import 'package:travel_app/services/auth_service.dart';
 
 class NewPasswordScreen extends StatefulWidget {
-  const NewPasswordScreen({super.key});
+  final String? oobCode;
+
+  const NewPasswordScreen({
+    super.key,
+    this.oobCode,
+  });
 
   @override
   State<NewPasswordScreen> createState() => _NewPasswordScreenState();
@@ -12,15 +18,71 @@ class NewPasswordScreen extends StatefulWidget {
 class _NewPasswordScreenState extends State<NewPasswordScreen> {
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
+  final _authService = AuthService();
 
   bool hidePassword = true;
   bool hideConfirmPassword = true;
+  bool isLoading = false;
 
   @override
   void dispose() {
     passwordController.dispose();
     confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _continue() async {
+    final password = passwordController.text.trim();
+    final confirmPassword = confirmPasswordController.text.trim();
+
+    if (password.isEmpty || confirmPassword.isEmpty) {
+      _showMessage('Please enter both passwords');
+      return;
+    }
+
+    if (password.length < 6) {
+      _showMessage('Password must be at least 6 characters');
+      return;
+    }
+
+    if (password != confirmPassword) {
+      _showMessage('Passwords do not match');
+      return;
+    }
+
+    if (widget.oobCode == null || widget.oobCode!.isEmpty) {
+      _showMessage('Invalid or expired password reset link');
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    final result = await _authService.confirmPasswordReset(
+      code: widget.oobCode!,
+      newPassword: password,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+
+    if (result['success'] == true) {
+      _showPasswordUpdatedDialog();
+    } else {
+      _showMessage(result['message'] ?? 'Unable to reset password.');
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+      ),
+    );
   }
 
   void _showPasswordUpdatedDialog() {
@@ -38,13 +100,13 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Success icon
                 Container(
                   width: 90,
                   height: 90,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).brightness == Brightness.dark 
-                        ? const Color(0xFF2C2C2C) : AppColors.backgroundLightBlue,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF2C2C2C)
+                        : AppColors.backgroundLightBlue,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Stack(
@@ -101,7 +163,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                 const SizedBox(height: 40),
 
                 const Text(
-                  'Redirecting sign in page in 4 sec',
+                  'Your password has been updated successfully.',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 11,
                     color: AppColors.secondaryGrey,
@@ -116,7 +179,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
                     Navigator.of(context).popUntil(
-                      (route) => route.isFirst,
+                          (route) => route.isFirst,
                     );
                   },
                 ),
@@ -126,31 +189,6 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
         );
       },
     );
-  }
-
-  void _continue() {
-    final password = passwordController.text.trim();
-    final confirmPassword = confirmPasswordController.text.trim();
-
-    if (password.isEmpty || confirmPassword.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter both passwords'),
-        ),
-      );
-      return;
-    }
-
-    if (password != confirmPassword) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Passwords do not match'),
-        ),
-      );
-      return;
-    }
-
-    _showPasswordUpdatedDialog();
   }
 
   @override
@@ -165,14 +203,17 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
             children: [
               const SizedBox(height: 15),
 
-              // Header
               Row(
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
+                    icon: Icon(
+                      Icons.arrow_back,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                     padding: EdgeInsets.zero,
                   ),
+
                   Expanded(
                     child: Text(
                       'Security',
@@ -184,6 +225,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                       ),
                     ),
                   ),
+
                   const SizedBox(width: 48),
                 ],
               ),
@@ -247,8 +289,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
               const Spacer(),
 
               PrimaryButton(
-                text: 'Continue',
-                onPressed: _continue,
+                text: isLoading ? 'Updating...' : 'Continue',
+                onPressed: isLoading ? null : _continue,
               ),
 
               const SizedBox(height: 25),

@@ -1,7 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 import 'package:travel_app/views/home/home_screen.dart';
+import 'package:travel_app/services/auth_service.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -18,6 +20,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   bool hidePassword = true;
   bool hideConfirmPassword = true;
+  bool isLoading = false;
 
   @override
   void dispose() {
@@ -26,6 +29,141 @@ class _SignUpScreenState extends State<SignUpScreen> {
     passwordController.dispose();
     confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _signUp() async {
+    final fullName = fullNameController.text.trim();
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    final confirmPassword = confirmPasswordController.text;
+
+    // Basic validation
+    if (fullName.isEmpty ||
+        email.isEmpty ||
+        password.isEmpty ||
+        confirmPassword.isEmpty) {
+      _showMessage('Please fill in all required fields.');
+      return;
+    }
+
+    if (password.length < 6) {
+      _showMessage('Password must be at least 6 characters.');
+      return;
+    }
+
+    if (password != confirmPassword) {
+      _showMessage('Passwords do not match.');
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      // Create Firebase account
+      final credential =
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      // Save user's name in Firebase Authentication profile
+      await credential.user?.updateDisplayName(fullName);
+
+      if (!mounted) return;
+
+      _showMessage(
+        'Account created successfully!',
+        isError: false,
+      );
+
+      // Continue to Home
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const HomeScreen(),
+        ),
+            (route) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      String message;
+
+      switch (e.code) {
+        case 'email-already-in-use':
+          message = 'An account already exists with this email.';
+          break;
+
+        case 'invalid-email':
+          message = 'Please enter a valid email address.';
+          break;
+
+        case 'weak-password':
+          message = 'The password is too weak.';
+          break;
+
+        case 'operation-not-allowed':
+          message = 'Email/password authentication is not enabled.';
+          break;
+
+        case 'network-request-failed':
+          message = 'Network error. Please check your internet connection.';
+          break;
+
+        default:
+          message = e.message ?? 'Unable to create account.';
+      }
+
+      _showMessage(message);
+    } catch (e) {
+      if (!mounted) return;
+
+      _showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() => isLoading = true);
+    final authService = AuthService();
+    final result = await authService.signInWithGoogle();
+
+    if (mounted) {
+      setState(() => isLoading = false);
+      if (result['success'] == true) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          (route) => false,
+        );
+      } else {
+        if (result['message'] != 'Sign in cancelled by user.') {
+          _showMessage(result['message']);
+        }
+      }
+    }
+  }
+
+  void _showMessage(
+      String message, {
+        bool isError = true,
+      }) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red : Colors.green,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -65,7 +203,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               const SizedBox(height: 22),
 
-              // Temporary Tralto Logo
+              // Tralto Logo
               Row(
                 children: [
                   const Icon(
@@ -182,15 +320,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               const SizedBox(height: 20),
 
-              PrimaryButton(
+              // Firebase Sign Up Button
+              isLoading
+                  ? const Center(
+                child: CircularProgressIndicator(),
+              )
+                  : PrimaryButton(
                 text: 'Sign Up',
-                onPressed: () {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (context) => const HomeScreen()),
-                    (route) => false,
-                  );
-                },
+                onPressed: _signUp,
               ),
 
               const SizedBox(height: 20),
@@ -227,10 +364,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
                   _socialButton(
-                    Image.asset(
-                      'assets/icons/google.jpg',
-                      width: 20,
-                      height: 20,
+                    GestureDetector(
+                      onTap: _handleGoogleSignIn,
+                      child: Image.asset(
+                        'assets/icons/google.jpg',
+                        width: 20,
+                        height: 20,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
                   _socialButton(

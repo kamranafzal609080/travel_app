@@ -1,9 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 import 'package:travel_app/views/auth/reset_password_screen.dart';
 import 'package:travel_app/views/auth/sign_up_screen.dart';
 import 'package:travel_app/views/home/home_screen.dart';
+import 'package:travel_app/services/auth_service.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -18,12 +20,123 @@ class _SignInScreenState extends State<SignInScreen> {
 
   bool obscurePassword = true;
   bool rememberMe = false;
+  bool isLoading = false;
 
   @override
   void dispose() {
     emailController.dispose();
     passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _signIn() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      _showMessage('Please enter your email and password.');
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      if (!mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const HomeScreen(),
+        ),
+            (route) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      String message;
+
+      switch (e.code) {
+        case 'invalid-email':
+          message = 'Please enter a valid email address.';
+          break;
+
+        case 'user-not-found':
+          message = 'No account found with this email.';
+          break;
+
+        case 'wrong-password':
+        case 'invalid-credential':
+          message = 'Incorrect email or password.';
+          break;
+
+        case 'user-disabled':
+          message = 'This account has been disabled.';
+          break;
+
+        case 'too-many-requests':
+          message = 'Too many attempts. Please try again later.';
+          break;
+
+        case 'network-request-failed':
+          message = 'Network error. Please check your internet connection.';
+          break;
+
+        default:
+          message = e.message ?? 'Unable to sign in. Please try again.';
+      }
+
+      _showMessage(message);
+    } catch (e) {
+      if (!mounted) return;
+
+      _showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() => isLoading = true);
+    final authService = AuthService();
+    final result = await authService.signInWithGoogle();
+
+    if (mounted) {
+      setState(() => isLoading = false);
+      if (result['success'] == true) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          (route) => false,
+        );
+      } else {
+        if (result['message'] != 'Sign in cancelled by user.') {
+          _showMessage(result['message']);
+        }
+      }
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -38,7 +151,6 @@ class _SignInScreenState extends State<SignInScreen> {
             children: [
               const SizedBox(height: 20),
 
-              // Top
               Row(
                 children: [
                   IconButton(
@@ -64,7 +176,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
               const SizedBox(height: 32),
 
-              // Temporary Tralto logo
               Row(
                 children: [
                   const Icon(
@@ -97,7 +208,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
               const SizedBox(height: 28),
 
-              // Email
               Text(
                 'Email',
                 style: TextStyle(
@@ -120,7 +230,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
               const SizedBox(height: 20),
 
-              // Password
               Text(
                 'Password',
                 style: TextStyle(
@@ -156,7 +265,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
               const SizedBox(height: 14),
 
-              // Remember + Forgot Password
               Row(
                 children: [
                   Checkbox(
@@ -168,7 +276,6 @@ class _SignInScreenState extends State<SignInScreen> {
                       });
                     },
                   ),
-
                   const Text(
                     'Remember Me',
                     style: TextStyle(
@@ -176,15 +283,14 @@ class _SignInScreenState extends State<SignInScreen> {
                       color: Colors.grey,
                     ),
                   ),
-
                   const Spacer(),
-
                   TextButton(
                     onPressed: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const ResetPasswordScreen(),
+                          builder: (context) =>
+                          const ResetPasswordScreen(),
                         ),
                       );
                     },
@@ -201,20 +307,17 @@ class _SignInScreenState extends State<SignInScreen> {
 
               const SizedBox(height: 14),
 
-              PrimaryButton(
+              isLoading
+                  ? const Center(
+                child: CircularProgressIndicator(),
+              )
+                  : PrimaryButton(
                 text: 'Sign In',
-                onPressed: () {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (context) => const HomeScreen()),
-                    (route) => false,
-                  );
-                },
+                onPressed: _signIn,
               ),
 
               const SizedBox(height: 28),
 
-              // OR
               const Row(
                 children: [
                   Expanded(child: Divider()),
@@ -234,7 +337,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
               const SizedBox(height: 24),
 
-              // Social buttons
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -246,10 +348,14 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                   ),
                   _socialButton(
-                    Image.asset(
-                      'assets/icons/google.jpg',
-                      width: 22,
-                      height: 22,
+                    GestureDetector(
+                      onTap: _handleGoogleSignIn,
+                      child: Image.asset(
+                        'assets/icons/google.jpg',
+                        width: 22,
+                        height: 22,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
                   _socialButton(
@@ -264,7 +370,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
               const SizedBox(height: 38),
 
-              // Sign Up
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

@@ -1,0 +1,48 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "travel-app-73dba",
+          "appId": "1:412199255922:android:5bb964ee701fc454fb27eb",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "travel-app-73dba",
+          "configurations": {
+            "android": "1:412199255922:android:5bb964ee701fc454fb27eb",
+            "ios": "1:412199255922:ios:446220464fb7a56afb27eb",
+            "macos": "1:412199255922:ios:446220464fb7a56afb27eb",
+            "web": "1:412199255922:web:6e529ec889dfa677fb27eb",
+            "windows": "1:412199255922:web:b707ff81cdcba763fb27eb"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "predeploy": [
+        "npm --prefix functions run lint"
+      ]
+    }
+  ],
+  "firestore": {
+    "database": "(default)",
+    "location": "eur3",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}
