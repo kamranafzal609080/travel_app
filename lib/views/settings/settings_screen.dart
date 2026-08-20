@@ -1,6 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/core/theme/theme_manager.dart';
+import 'package:travel_app/models/user_model.dart';
+import 'package:travel_app/services/user_service.dart';
 import 'package:travel_app/views/my_trip/my_trip_packages_screen.dart';
 import 'package:travel_app/views/saved/saved_screen.dart';
 import 'package:travel_app/views/profile/hamburger_menu_screen.dart';
@@ -15,6 +18,30 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _notificationEnabled = true;
   bool _emailNotificationEnabled = false;
+  
+  final UserService _userService = UserService();
+  final User? _currentUser = FirebaseAuth.instance.currentUser;
+  UserModel? _userModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserProfile();
+  }
+
+  Future<void> _loadUserProfile() async {
+    if (_currentUser == null) return;
+    try {
+      final user = await _userService.getUserProfile(_currentUser.uid);
+      if (mounted) {
+        setState(() {
+          _userModel = user;
+        });
+      }
+    } catch (e) {
+      // Silently fail
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +58,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 22,
-                    backgroundImage: AssetImage('assets/images/popular_package.jpeg'),
-                    backgroundColor: Color(0xFFF3FAFF),
+                    backgroundImage: (_userModel?.profileImage.isNotEmpty ?? false)
+                        ? NetworkImage(_userModel!.profileImage) as ImageProvider
+                        : const AssetImage('assets/images/profile_64.jpg'),
+                    backgroundColor: const Color(0xFFF3FAFF),
                   ),
                   const Text(
                     'Settings',
@@ -49,7 +78,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (context) => const HamburgerMenuScreen()),
-                      );
+                      ).then((_) => _loadUserProfile());
                     },
                     child: Container(
                       width: 40,

@@ -1,17 +1,111 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/models/booking_model.dart';
+import 'package:travel_app/models/package_model.dart';
+import 'package:travel_app/services/booking_service.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 import 'add_new_card_screen.dart';
 import 'scan_card_screen.dart';
 import 'booking_success_screen.dart';
 
-class SavedCardScreen extends StatelessWidget {
+class SavedCardScreen extends StatefulWidget {
   final Widget? nextScreen;
+  final PackageModel? package;
+  final int guests;
+  final double totalAmount;
 
   const SavedCardScreen({
     super.key,
     this.nextScreen,
+    this.package,
+    this.guests = 1,
+    this.totalAmount = 0,
   });
+
+  @override
+  State<SavedCardScreen> createState() => _SavedCardScreenState();
+}
+
+class _SavedCardScreenState extends State<SavedCardScreen> {
+  bool _isLoading = false;
+
+  Future<void> _processBooking(BuildContext context) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please sign in to book.')),
+      );
+      return;
+    }
+
+    if (widget.package == null) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid package data.')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final bookingService = BookingService();
+      
+      // Check availability first (MVP)
+      final isAvailable = await bookingService.checkAvailability(widget.package!.id);
+      if (!isAvailable) {
+        if (!context.mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('This package is currently unavailable.')),
+        );
+        return;
+      }
+
+      final bookingId = FirebaseFirestore.instance.collection('bookings').doc().id;
+      final booking = BookingModel(
+        id: bookingId,
+        userId: user.uid,
+        packageId: widget.package!.id,
+        packageTitle: widget.package!.title,
+        packageImage: widget.package!.image,
+        location: widget.package!.location,
+        bookingType: 'package',
+        paymentMethod: 'Visa Card (3090)',
+        duration: 3,
+        startDate: DateTime.now().add(const Duration(days: 7)),
+        endDate: DateTime.now().add(const Duration(days: 10)),
+        guests: widget.guests,
+        price: widget.package!.price,
+        totalAmount: widget.totalAmount > 0 ? widget.totalAmount : widget.package!.price * widget.guests,
+        bookingStatus: 'confirmed',
+        paymentStatus: 'paid',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
+      await bookingService.createBooking(booking);
+
+      if (!context.mounted) return;
+      
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => widget.nextScreen ?? const BookingSuccessScreen(),
+        ),
+        (route) => route.isFirst,
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Booking failed: $e')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -230,12 +324,8 @@ class SavedCardScreen extends StatelessWidget {
             const SizedBox(height: 60),
             PrimaryButton(
               text: 'Confirm',
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => nextScreen ?? const BookingSuccessScreen(),
-                ),
-              ),
+              isLoading: _isLoading,
+              onPressed: _isLoading ? null : () => _processBooking(context),
             ),
             const SizedBox(height: 30),
           ],

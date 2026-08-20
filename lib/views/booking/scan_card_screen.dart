@@ -2,8 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 
-class ScanCardScreen extends StatelessWidget {
+class ScanCardScreen extends StatefulWidget {
   const ScanCardScreen({super.key});
+
+  @override
+  State<ScanCardScreen> createState() => _ScanCardScreenState();
+}
+
+class _ScanCardScreenState extends State<ScanCardScreen> {
+  bool _isScanning = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Simulate a scan delay
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        setState(() => _isScanning = false);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -12,9 +30,12 @@ class ScanCardScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
-          onPressed: () => Navigator.pop(context),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 20),
+          child: _circleButton(
+            icon: Icons.arrow_back,
+            onTap: () => Navigator.pop(context),
+          ),
         ),
         title: Text(
           'Scan Card',
@@ -32,9 +53,11 @@ class ScanCardScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 20),
-            const Text(
-              'Please hold the card inside the frame to start\nthe card scaning',
-              style: TextStyle(
+            Text(
+              _isScanning 
+                ? 'Please hold the card inside the frame to start\nthe card scaning'
+                : 'Card scanned successfully! Please confirm\nthe details below.',
+              style: const TextStyle(
                 fontSize: 14,
                 color: AppColors.secondaryGrey,
                 height: 1.5,
@@ -82,7 +105,7 @@ class ScanCardScreen extends StatelessWidget {
                             ),
                             const Spacer(),
                             const Text(
-                              '**** **** **** 3090',
+                              '● ● ● ●   ● ● ● ●   ● ● ● ●   3090',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 20,
@@ -100,7 +123,7 @@ class ScanCardScreen extends StatelessWidget {
                                       'EXP DATE',
                                       style: TextStyle(color: Colors.white70, fontSize: 10),
                                     ),
-                                    Text(
+                                    const Text(
                                       '09/24',
                                       style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                                     ),
@@ -114,7 +137,7 @@ class ScanCardScreen extends StatelessWidget {
                                       'CVV NUM',
                                       style: TextStyle(color: Colors.white70, fontSize: 10),
                                     ),
-                                    Text(
+                                    const Text(
                                       '657',
                                       style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                                     ),
@@ -125,6 +148,13 @@ class ScanCardScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      if (_isScanning)
+                        Container(
+                          color: Colors.black45,
+                          child: const Center(
+                            child: CircularProgressIndicator(color: Colors.white),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -133,11 +163,45 @@ class ScanCardScreen extends StatelessWidget {
             
             const Spacer(),
             PrimaryButton(
-              text: 'Confirm',
-              onPressed: () => Navigator.pop(context),
+              text: _isScanning ? 'Cancel' : 'Confirm',
+              onPressed: () {
+                if (_isScanning) {
+                  Navigator.pop(context);
+                } else {
+                  // Return demo scanned card
+                  Navigator.pop(context, {
+                    'maskedNumber': '● ● ● ●   ● ● ● ●   ● ● ● ●   3090',
+                    'cardType': 'Visa',
+                    'cardHolder': 'Demo User',
+                  });
+                }
+              },
             ),
             const SizedBox(height: 30),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _circleButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          shape: BoxShape.circle,
+          border: Border.all(color: Theme.of(context).dividerColor),
+        ),
+        child: Icon(
+          icon,
+          size: 20,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
     );

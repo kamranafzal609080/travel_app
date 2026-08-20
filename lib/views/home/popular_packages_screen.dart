@@ -1,42 +1,61 @@
 import 'package:flutter/material.dart';
+import 'package:travel_app/models/package_model.dart';
+import 'package:travel_app/services/travel_service.dart';
 import 'package_details_screen.dart';
+
 class PopularPackagesScreen extends StatefulWidget {
   const PopularPackagesScreen({super.key});
 
   @override
-  State<PopularPackagesScreen> createState() =>
-      _PopularPackagesScreenState();
+  State<PopularPackagesScreen> createState() => _PopularPackagesScreenState();
 }
 
 class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
   String selectedSort = 'High Price';
+  final TravelService _travelService = TravelService();
+  List<PackageModel> _packages = [];
+  bool _isLoading = true;
+  String? _error;
 
-  final List<Map<String, String>> packages = [
-    {
-      'title': 'The Blue House',
-      'image': 'assets/images/popular_package.jpeg',
-      'rating': '4.8',
-      'duration': '2 days 3 night full package',
-    },
-    {
-      'title': 'The Lind Boracay',
-      'image': 'assets/images/package_1.jpeg',
-      'rating': '4.7',
-      'duration': '2 days 3 night full package',
-    },
-    {
-      'title': 'Southern Resort',
-      'image': 'assets/images/package_2.jpeg',
-      'rating': '4.8',
-      'duration': '2 days 3 night full package',
-    },
-    {
-      'title': 'Luxury Holiday Resort',
-      'image': 'assets/images/hotel_1.jpeg',
-      'rating': '4.6',
-      'duration': '3 days 4 night full package',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadPackages();
+  }
+
+  Future<void> _loadPackages() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final packages = await _travelService.getPopularPackages();
+      if (mounted) {
+        setState(() {
+          _packages = packages;
+          _applySort();
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'Failed to load packages';
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  void _applySort() {
+    if (selectedSort == 'High Price') {
+      _packages.sort((a, b) => b.price.compareTo(a.price));
+    } else if (selectedSort == 'Low Price') {
+      _packages.sort((a, b) => a.price.compareTo(b.price));
+    }
+    // 'Trending Now' logic could be added here if there's a trending score
+  }
 
   void _showSortMenu() {
     showDialog(
@@ -89,10 +108,10 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
   }
 
   Widget _sortOption(
-      String title,
-      StateSetter setDialogState,
-      BuildContext dialogContext,
-      ) {
+    String title,
+    StateSetter setDialogState,
+    BuildContext dialogContext,
+  ) {
     return InkWell(
       onTap: () {
         setDialogState(() {
@@ -101,6 +120,7 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
 
         setState(() {
           selectedSort = title;
+          _applySort();
         });
 
         Navigator.pop(dialogContext);
@@ -113,11 +133,10 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
             activeColor: const Color(0xFF159FF5),
             onChanged: (value) {
               if (value == null) return;
-
               setState(() {
                 selectedSort = value;
+                _applySort();
               });
-
               Navigator.pop(dialogContext);
             },
           ),
@@ -168,74 +187,68 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
                 ],
               ),
             ),
-
             const SizedBox(height: 8),
 
-            // RESULT + SORT
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Text(
-                    'Result found (80)',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurface,
+            if (_isLoading)
+              const Expanded(child: Center(child: CircularProgressIndicator()))
+            else if (_error != null)
+              Expanded(child: Center(child: Text(_error!)))
+            else ...[
+              // RESULT + SORT
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Text(
+                      'Result found (${_packages.length})',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  GestureDetector(
-                    onTap: _showSortMenu,
-                    child: const Icon(
-                      Icons.swap_vert_rounded,
-                      color: Color(0xFF159FF5),
-                      size: 24,
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: _showSortMenu,
+                      child: const Icon(
+                        Icons.swap_vert_rounded,
+                        color: Color(0xFF159FF5),
+                        size: 24,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+              const SizedBox(height: 12),
 
-            const SizedBox(height: 12),
-
-            // PACKAGE LIST
-            Expanded(
-              child: ListView.separated(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                itemCount: packages.length,
-                separatorBuilder: (_, __) =>
-                const SizedBox(height: 14),
-                itemBuilder: (context, index) {
-                  final package = packages[index];
-
-                  return _packageCard(
-                    image: package['image']!,
-                    title: package['title']!,
-                    rating: package['rating']!,
-                    duration: package['duration']!,
-                  );
-                },
+              // PACKAGE LIST
+              Expanded(
+                child: _packages.isEmpty
+                    ? const Center(child: Text('No packages found'))
+                    : ListView.separated(
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                        itemCount: _packages.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 14),
+                        itemBuilder: (context, index) {
+                          final package = _packages[index];
+                          return _packageCard(package);
+                        },
+                      ),
               ),
-            ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _packageCard({
-    required String image,
-    required String title,
-    required String rating,
-    required String duration,
-  }) {
+  Widget _packageCard(PackageModel package) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => const PackageDetailsScreen(),
+            builder: (context) => PackageDetailsScreen(package: package),
           ),
         );
       },
@@ -247,10 +260,15 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
             fit: StackFit.expand,
             children: [
               // Package Image
-              Image.asset(
-                image,
-                fit: BoxFit.cover,
-              ),
+              package.image.startsWith('assets/')
+                  ? Image.asset(
+                      package.image,
+                      fit: BoxFit.cover,
+                    )
+                  : Image.network(
+                      package.image,
+                      fit: BoxFit.cover,
+                    ),
 
               // Dark bottom gradient
               const DecoratedBox(
@@ -289,7 +307,7 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
                       ),
                       const SizedBox(width: 3),
                       Text(
-                        rating,
+                        package.rating.toString(),
                         style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
@@ -331,7 +349,7 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      package.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -342,7 +360,7 @@ class _PopularPackagesScreenState extends State<PopularPackagesScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      duration,
+                      package.duration,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 10,

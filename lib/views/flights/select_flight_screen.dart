@@ -1,100 +1,128 @@
 import 'package:flutter/material.dart';
-import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:intl/intl.dart';
 import 'package:travel_app/widgets/flight_ticket_card.dart';
+import 'package:travel_app/models/flight_model.dart';
+import 'package:travel_app/services/flight_service.dart';
 import 'select_seat_screen.dart';
 
-class SelectFlightScreen extends StatelessWidget {
-  const SelectFlightScreen({super.key});
+class SelectFlightScreen extends StatefulWidget {
+  final String fromCity;
+  final String toCity;
+  final DateTime selectedDate;
+  final int passengerCount;
+  final String flightClass;
 
-  final List<Map<String, String>> flights = const [
-    {
-      'fromCode': 'NYC',
-      'fromCity': 'New York',
-      'toCode': 'SIN',
-      'toCity': 'Singapore',
-      'duration': '06h 30m',
-      'departureTime': '19:00',
-      'arrivalTime': '01:30',
-      'date': 'June 07, 2023',
-      'airlineName': 'American Airlines',
-      'price': '160',
-    },
-    {
-      'fromCode': 'NYC',
-      'fromCity': 'New York',
-      'toCode': 'SIN',
-      'toCity': 'Singapore',
-      'duration': '07h 00m',
-      'departureTime': '19:00',
-      'arrivalTime': '02:00',
-      'date': 'June 07, 2023',
-      'airlineName': 'Lufthansa Airlines',
-      'price': '150',
-    },
-    {
-      'fromCode': 'NYC',
-      'fromCity': 'New York',
-      'toCode': 'SIN',
-      'toCity': 'Singapore',
-      'duration': '06h 00m',
-      'departureTime': '19:00',
-      'arrivalTime': '01:00',
-      'date': 'June 07, 2023',
-      'airlineName': 'American Airlines',
-      'price': '160',
-    },
-  ];
+  const SelectFlightScreen({
+    super.key,
+    required this.fromCity,
+    required this.toCity,
+    required this.selectedDate,
+    this.passengerCount = 1,
+    this.flightClass = 'Economy',
+  });
+
+  @override
+  State<SelectFlightScreen> createState() => _SelectFlightScreenState();
+}
+
+class _SelectFlightScreenState extends State<SelectFlightScreen> {
+  final FlightService _flightService = FlightService();
+  List<FlightModel> _flights = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFlights();
+  }
+
+  Future<void> _loadFlights() async {
+    final flights = await _flightService.getFlightsForDate(widget.selectedDate);
+    // Filter by city as well (demo logic)
+    final filtered = flights.where((f) => 
+      f.fromCity.toLowerCase().contains(widget.fromCity.toLowerCase()) && 
+      f.toCity.toLowerCase().contains(widget.toCity.toLowerCase())
+    ).toList();
+
+    if (mounted) {
+      setState(() {
+        _flights = filtered;
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F9FB),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.darkHeading),
+          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Select Flight',
           style: TextStyle(
-            color: AppColors.darkHeading,
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
         ),
         centerTitle: true,
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-        itemCount: flights.length,
-        physics: const BouncingScrollPhysics(),
-        itemBuilder: (context, index) {
-          final flight = flights[index];
-          return FlightTicketCard(
-            fromCode: flight['fromCode']!,
-            fromCity: flight['fromCity']!,
-            toCode: flight['toCode']!,
-            toCity: flight['toCity']!,
-            duration: flight['duration']!,
-            departureTime: flight['departureTime']!,
-            arrivalTime: flight['arrivalTime']!,
-            date: flight['date']!,
-            airlineName: flight['airlineName']!,
-            price: flight['price']!,
-            cutoutColor: const Color(0xFFF8F9FB),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => SelectSeatScreen(flightData: flight),
-                ),
-              );
-            },
-          );
-        },
-      ),
+      body: _isLoading 
+        ? const Center(child: CircularProgressIndicator())
+        : _flights.isEmpty 
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.flight_takeoff, size: 64, color: Colors.grey),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'No flights available for this date.',
+                    style: TextStyle(color: Colors.grey, fontSize: 16),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Try an even day of the month for demo.',
+                    style: TextStyle(color: Colors.grey.withValues(alpha: 0.7), fontSize: 12),
+                  ),
+                ],
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+              itemCount: _flights.length,
+              physics: const BouncingScrollPhysics(),
+              itemBuilder: (context, index) {
+                final flight = _flights[index];
+                return FlightTicketCard(
+                  fromCode: flight.fromCode,
+                  fromCity: flight.fromCity,
+                  toCode: flight.toCode,
+                  toCity: flight.toCity,
+                  duration: flight.duration,
+                  departureTime: flight.departureTime,
+                  arrivalTime: flight.arrivalTime,
+                  date: DateFormat('MMMM dd, yyyy').format(flight.date),
+                  airlineName: flight.airlineName,
+                  price: flight.price.toStringAsFixed(0),
+                  cutoutColor: Theme.of(context).scaffoldBackgroundColor,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => SelectSeatScreen(flight: flight),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
     );
   }
 }

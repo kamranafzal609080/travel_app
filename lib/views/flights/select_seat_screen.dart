@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:travel_app/models/flight_model.dart';
 import 'package:travel_app/views/booking/confirmation_screen.dart';
-import 'package:travel_app/views/booking/booking_success_screen.dart';
-import 'package:travel_app/views/booking/payment_screen.dart';
-import 'package:travel_app/views/flights/boarding_pass_screen.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 import 'package:travel_app/widgets/flight_ticket_card.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 
 class SelectSeatScreen extends StatefulWidget {
-  final Map<String, String> flightData;
-  const SelectSeatScreen({super.key, required this.flightData});
+  final FlightModel flight;
+  const SelectSeatScreen({super.key, required this.flight});
 
   @override
   State<SelectSeatScreen> createState() => _SelectSeatScreenState();
@@ -22,6 +21,7 @@ class _SelectSeatScreenState extends State<SelectSeatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final flight = widget.flight;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -51,23 +51,23 @@ class _SelectSeatScreenState extends State<SelectSeatScreen> {
                   const SizedBox(height: 10),
                   // Top Selected Flight Card
                   FlightTicketCard(
-                    fromCode: widget.flightData['fromCode']!,
-                    fromCity: widget.flightData['fromCity']!,
-                    toCode: widget.flightData['toCode']!,
-                    toCity: widget.flightData['toCity']!,
-                    duration: widget.flightData['duration']!,
-                    departureTime: widget.flightData['departureTime']!,
-                    arrivalTime: widget.flightData['arrivalTime']!,
-                    date: widget.flightData['date']!,
-                    airlineName: widget.flightData['airlineName']!,
-                    price: widget.flightData['price']!,
+                    fromCode: flight.fromCode,
+                    fromCity: flight.fromCity,
+                    toCode: flight.toCode,
+                    toCity: flight.toCity,
+                    duration: flight.duration,
+                    departureTime: flight.departureTime,
+                    arrivalTime: flight.arrivalTime,
+                    date: DateFormat('MMMM dd, yyyy').format(flight.date),
+                    airlineName: flight.airlineName,
+                    price: flight.price.toStringAsFixed(0),
                     onTap: () {},
                   ),
                   
                   const SizedBox(height: 35),
                   
                   Text(
-                    'Economy Class',
+                    '${flight.flightClass} Class',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -106,42 +106,34 @@ class _SelectSeatScreenState extends State<SelectSeatScreen> {
                           builder: (context) => ConfirmationScreen(
                             title: 'Confirmation',
                             categoryTitle: 'Your Flight',
-                            initialPersons: 2,
-                            pricePerPerson: 160,
-                            items: const [
+                            flight: flight,
+                            seat: selectedSeat,
+                            initialPersons: 1,
+                            pricePerPerson: flight.price,
+                            items: [
                               {
                                 'label': 'Date :',
-                                'value': '07 June, 19:00 GST',
+                                'value': '${DateFormat('dd MMMM').format(flight.date)}, ${flight.departureTime} GST',
                                 'showEdit': true,
                               },
                               {
                                 'label': 'From :',
-                                'value': 'New York, UA',
+                                'value': '${flight.fromCity}, ${flight.fromCode}',
                               },
                               {
                                 'label': 'To :',
-                                'value': 'Singapore',
+                                'value': '${flight.toCity}, ${flight.toCode}',
+                              },
+                              {
+                                'label': 'Seat :',
+                                'value': selectedSeat ?? 'B2',
                               },
                               {
                                 'label': 'Flight :',
-                                'value': 'American Airlines',
+                                'value': flight.airlineName,
                                 'showEdit': true,
                               },
                             ],
-                            nextScreen: PaymentScreen(
-                              nextScreen: BookingSuccessScreen(
-                                successTitle: 'Congratulations!',
-                                successMessage: 'Your flight has been booked! You will\nget your tickets on your mail or\ncheck your profile.',
-                                onViewReceipt: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => const BoardingPassScreen(),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
                           ),
                         ),
                       );

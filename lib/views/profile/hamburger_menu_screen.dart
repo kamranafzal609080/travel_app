@@ -1,15 +1,43 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
-// Adjust this import path to match where MyProfileScreen actually lives
-// in your project.
 import 'package:travel_app/views/auth/sign_in_screen.dart';
 import 'package:travel_app/services/auth_service.dart';
+import 'package:travel_app/services/user_service.dart';
+import 'package:travel_app/models/user_model.dart';
 import 'my_profile_screen.dart';
 
-class HamburgerMenuScreen extends StatelessWidget {
-  const HamburgerMenuScreen({Key? key}) : super(key: key);
+class HamburgerMenuScreen extends StatefulWidget {
+  const HamburgerMenuScreen({super.key});
 
+  @override
+  State<HamburgerMenuScreen> createState() => _HamburgerMenuScreenState();
+}
+
+class _HamburgerMenuScreenState extends State<HamburgerMenuScreen> {
   static const Color kBackgroundBlue = Color(0xFF008EFC);
+  final UserService _userService = UserService();
+  final User? _currentUser = FirebaseAuth.instance.currentUser;
+  UserModel? _userModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserProfile();
+  }
+
+  Future<void> _loadUserProfile() async {
+    if (_currentUser == null) return;
+    try {
+      final user = await _userService.getUserProfile(_currentUser.uid);
+      if (mounted) {
+        setState(() {
+          _userModel = user;
+        });
+      }
+    } catch (e) {
+      // Silently fail or log
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +54,6 @@ class HamburgerMenuScreen extends StatelessWidget {
             Positioned(
               top: 140 * scale,
               right: -48 * scale,
-
               child: SizedBox(
                 width: 160 * scale,
                 child: Image.asset(
@@ -51,12 +78,19 @@ class HamburgerMenuScreen extends StatelessWidget {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(16 * scale),
-                        child: Image.asset(
-                          'assets/images/profile_64.jpg',
-                          width: 60 * scale,
-                          height: 60 * scale,
-                          fit: BoxFit.cover,
-                        ),
+                        child: (_userModel?.profileImage.isNotEmpty ?? false)
+                            ? Image.network(
+                                _userModel!.profileImage,
+                                width: 60 * scale,
+                                height: 60 * scale,
+                                fit: BoxFit.cover,
+                              )
+                            : Image.asset(
+                                'assets/images/profile_64.jpg',
+                                width: 60 * scale,
+                                height: 60 * scale,
+                                fit: BoxFit.cover,
+                              ),
                       ),
                       SizedBox(width: 14 * scale),
                       Column(
@@ -64,7 +98,7 @@ class HamburgerMenuScreen extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Jonathan Smith',
+                            _userModel?.name ?? _currentUser?.displayName ?? 'User',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 17 * scale,
@@ -73,7 +107,7 @@ class HamburgerMenuScreen extends StatelessWidget {
                           ),
                           SizedBox(height: 4 * scale),
                           Text(
-                            'jonathansmith@gmail.com',
+                            _userModel?.email ?? _currentUser?.email ?? '',
                             style: TextStyle(
                               color: Colors.white.withOpacity(0.85),
                               fontSize: 12.5 * scale,
@@ -96,9 +130,9 @@ class HamburgerMenuScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => MyProfileScreen(),
+                          builder: (context) => const MyProfileScreen(),
                         ),
-                      );
+                      ).then((_) => _loadUserProfile());
                     },
                   ),
                   _MenuItem(
@@ -192,12 +226,12 @@ class _MenuItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const _MenuItem({
-    Key? key,
+    super.key,
     required this.icon,
     required this.label,
     required this.scale,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

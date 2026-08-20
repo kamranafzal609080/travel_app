@@ -42,10 +42,15 @@ class PlaceCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             // Image
-            Image.asset(
-              image,
-              fit: BoxFit.cover,
-            ),
+            image.startsWith('assets/')
+                ? Image.asset(
+                    image,
+                    fit: BoxFit.cover,
+                  )
+                : Image.network(
+                    image,
+                    fit: BoxFit.cover,
+                  ),
 
             // Gradient Overlay
             Container(

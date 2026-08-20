@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/flight_ticket_card.dart';
+import 'package:travel_app/models/flight_model.dart';
+import 'package:travel_app/services/flight_service.dart';
 import 'search_flight_screen.dart';
+import 'select_seat_screen.dart';
 
 class FlightListScreen extends StatefulWidget {
   const FlightListScreen({super.key});
@@ -11,34 +15,36 @@ class FlightListScreen extends StatefulWidget {
 }
 
 class _FlightListScreenState extends State<FlightListScreen> {
-  int selectedDateIndex = 3; // Saturday 22 selected as per Figma
+  final FlightService _flightService = FlightService();
+  int selectedDateIndex = 3; 
+  List<FlightModel> _flights = [];
+  bool _isLoading = true;
+  late List<DateTime> _displayDates;
 
-  final List<Map<String, String>> flights = [
-    {
-      'fromCode': 'NYC',
-      'fromCity': 'New York',
-      'toCode': 'SIN',
-      'toCity': 'Singapore',
-      'duration': '06h 30m',
-      'departureTime': '19:00',
-      'arrivalTime': '01:30',
-      'date': 'August 25, 2023',
-      'airlineName': 'American Airlines',
-      'price': '160',
-    },
-    {
-      'fromCode': 'NYC',
-      'fromCity': 'New York',
-      'toCode': 'SIN',
-      'toCity': 'Singapore',
-      'duration': '07h 00m',
-      'departureTime': '19:00',
-      'arrivalTime': '02:00',
-      'date': 'August 25, 2023',
-      'airlineName': 'Lufthansa Airlines',
-      'price': '150',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _generateDisplayDates();
+    _loadFlights();
+  }
+
+  void _generateDisplayDates() {
+    // Generate 7 days starting from 3 days ago to match the "center" index 3
+    final now = DateTime.now();
+    _displayDates = List.generate(7, (index) => now.add(Duration(days: index - 3)));
+  }
+
+  Future<void> _loadFlights() async {
+    setState(() => _isLoading = true);
+    final date = _displayDates[selectedDateIndex];
+    final flights = await _flightService.getFlightsForDate(date);
+    if (mounted) {
+      setState(() {
+        _flights = flights;
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +68,12 @@ class _FlightListScreenState extends State<FlightListScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SearchFlightScreen()),
+              );
+            },
             icon: Icon(Icons.search, color: Theme.of(context).colorScheme.onSurface),
           ),
         ],
@@ -120,43 +131,57 @@ class _FlightListScreenState extends State<FlightListScreen> {
                     ],
                   ),
                   const SizedBox(height: 25),
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      '12 flights available New York to Singapore',
-                      style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+                      _isLoading ? 'Searching flights...' : '${_flights.length} flights available New York to Singapore',
+                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
                     ),
                   ),
                   const SizedBox(height: 20),
                   Expanded(
-                    child: ListView.builder(
-                      itemCount: flights.length,
-                      physics: const BouncingScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        final flight = flights[index];
-                        return FlightTicketCard(
-                          fromCode: flight['fromCode']!,
-                          fromCity: flight['fromCity']!,
-                          toCode: flight['toCode']!,
-                          toCity: flight['toCity']!,
-                          duration: flight['duration']!,
-                          departureTime: flight['departureTime']!,
-                          arrivalTime: flight['arrivalTime']!,
-                          date: flight['date']!,
-                          airlineName: flight['airlineName']!,
-                          price: flight['price']!,
-                          cutoutColor: Theme.of(context).brightness == Brightness.dark 
-                              ? Theme.of(context).colorScheme.surface 
-                              : AppColors.primaryBlue,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (context) => const SearchFlightScreen()),
-                            );
-                          },
-                        );
-                      },
-                    ),
+                    child: _isLoading 
+                      ? const Center(child: CircularProgressIndicator(color: Colors.white))
+                      : _flights.isEmpty 
+                        ? const Center(
+                            child: Text(
+                              'No flights available for this date.\n(Even days have flights for demo)',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                          )
+                        : ListView.builder(
+                            itemCount: _flights.length,
+                            physics: const BouncingScrollPhysics(),
+                            itemBuilder: (context, index) {
+                              final flight = _flights[index];
+                              return FlightTicketCard(
+                                fromCode: flight.fromCode,
+                                fromCity: flight.fromCity,
+                                toCode: flight.toCode,
+                                toCity: flight.toCity,
+                                duration: flight.duration,
+                                departureTime: flight.departureTime,
+                                arrivalTime: flight.arrivalTime,
+                                date: DateFormat('MMMM dd, yyyy').format(flight.date),
+                                airlineName: flight.airlineName,
+                                price: flight.price.toStringAsFixed(0),
+                                cutoutColor: Theme.of(context).brightness == Brightness.dark 
+                                    ? Theme.of(context).colorScheme.surface 
+                                    : AppColors.primaryBlue,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => SelectSeatScreen(
+                                        flight: flight,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
                   ),
                 ],
               ),
@@ -168,26 +193,20 @@ class _FlightListScreenState extends State<FlightListScreen> {
   }
 
   Widget _buildHorizontalDateSelector() {
-    final List<Map<String, String>> dates = [
-      {'day': 'Wed', 'date': '19'},
-      {'day': 'Tue', 'date': '20'},
-      {'day': 'Fri', 'date': '21'},
-      {'day': 'Sat', 'date': '22'},
-      {'day': 'Sun', 'date': '23'},
-      {'day': 'Mon', 'date': '24'},
-      {'day': 'Tue', 'date': '25'},
-    ];
-
     return SizedBox(
       height: 80,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        itemCount: dates.length,
+        itemCount: _displayDates.length,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         itemBuilder: (context, index) {
           bool isSelected = index == selectedDateIndex;
+          final date = _displayDates[index];
           return GestureDetector(
-            onTap: () => setState(() => selectedDateIndex = index),
+            onTap: () {
+              setState(() => selectedDateIndex = index);
+              _loadFlights();
+            },
             child: Container(
               width: 55,
               margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
@@ -200,7 +219,7 @@ class _FlightListScreenState extends State<FlightListScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    dates[index]['day']!,
+                    DateFormat('E').format(date),
                     style: TextStyle(
                       fontSize: 11,
                       color: isSelected ? Colors.white : AppColors.secondaryGrey,
@@ -209,7 +228,7 @@ class _FlightListScreenState extends State<FlightListScreen> {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    dates[index]['date']!,
+                    DateFormat('dd').format(date),
                     style: TextStyle(
                       fontSize: 16,
                       color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,

@@ -1,5 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/models/booking_model.dart';
+import 'package:travel_app/services/booking_service.dart';
 import 'package:travel_app/views/saved/saved_screen.dart';
 import 'package:travel_app/views/settings/settings_screen.dart';
 import '../profile/hamburger_menu_screen.dart';
@@ -16,21 +19,34 @@ class MyTripPackagesScreen extends StatefulWidget {
 
 class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
   final int _selectedCategoryIndex = 0;
+  final BookingService _bookingService = BookingService();
+  final User? _currentUser = FirebaseAuth.instance.currentUser;
 
-  final List<Map<String, dynamic>> _packages = [
-    {
-      'name': 'Jammu Kashmir',
-      'image': 'assets/images/mytrip_1.jpeg',
-      'rating': '4.8',
-      'subtitle': '2 days 3 night full package',
-    },
-    {
-      'name': 'Rome, Italy',
-      'image': 'assets/images/mytrip_2.jpeg',
-      'rating': '4.7',
-      'subtitle': '2 days 3 night full package',
-    },
-  ];
+  List<BookingModel> _bookings = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBookings();
+  }
+
+  Future<void> _loadBookings() async {
+    if (_currentUser == null) return;
+    try {
+      final bookings = await _bookingService.getUserBookings(_currentUser.uid);
+      if (mounted) {
+        setState(() {
+          _bookings = bookings;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,13 +109,13 @@ class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
             ),
 
             // Result Count
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Result found (04)',
-                  style: TextStyle(
+                  'Result found (${_bookings.length.toString().padLeft(2, '0')})',
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: AppColors.secondaryGrey,
@@ -110,25 +126,32 @@ class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
 
             // Packages List
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                itemCount: _packages.length,
-                itemBuilder: (context, index) {
-                  final pkg = _packages[index];
-                  return _buildPackageCard(pkg, () {
-                    if (pkg['name'] == 'Jammu Kashmir') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => PackageTripDetailsScreen(
-                            packageData: pkg,
-                          ),
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _bookings.isEmpty
+                      ? const Center(child: Text('No trips booked yet.'))
+                      : ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          itemCount: _bookings.length,
+                          itemBuilder: (context, index) {
+                            final booking = _bookings[index];
+                            return _buildPackageCard(booking, () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => PackageTripDetailsScreen(
+                                    packageData: {
+                                      'name': booking.packageTitle,
+                                      'image': booking.packageImage,
+                                      'rating': '4.8', // Mock for details
+                                      'subtitle': '${booking.guests} Persons',
+                                    },
+                                  ),
+                                ),
+                              );
+                            });
+                          },
                         ),
-                      );
-                    }
-                  });
-                },
-              ),
             ),
           ],
         ),
@@ -181,7 +204,7 @@ class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
     );
   }
 
-  Widget _buildPackageCard(Map<String, dynamic> pkg, VoidCallback onTap) {
+  Widget _buildPackageCard(BookingModel booking, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -189,90 +212,83 @@ class _MyTripPackagesScreenState extends State<MyTripPackagesScreen> {
         margin: const EdgeInsets.only(bottom: 20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
-          image: DecorationImage(
-            image: AssetImage(pkg['image']),
-            fit: BoxFit.cover,
-          ),
         ),
-        child: Stack(
-          children: [
-            // Gradient Overlay
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.7),
-                  ],
-                ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: booking.packageImage.startsWith('assets/')
+                    ? Image.asset(
+                        booking.packageImage,
+                        fit: BoxFit.cover,
+                      )
+                    : Image.network(
+                        booking.packageImage,
+                        fit: BoxFit.cover,
+                      ),
               ),
-            ),
-            // Rating
-            Positioned(
-              top: 15,
-              left: 15,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              // Gradient Overlay
+              Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.star, color: AppColors.orangeAccent, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      pkg['rating'],
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                    ),
-                  ],
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.7),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            // Bottom Info
-            Positioned(
-              bottom: 15,
-              left: 15,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    pkg['name'],
+              // Status
+              Positioned(
+                top: 15,
+                left: 15,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.successGreen,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    booking.bookingStatus.toUpperCase(),
                     style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
                       color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    pkg['subtitle'],
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // Action Icon
-            Positioned(
-              bottom: 15,
-              right: 15,
-              child: Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryBlue,
-                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.bookmark_border, color: Colors.white, size: 18),
               ),
-            ),
-          ],
+              // Bottom Info
+              Positioned(
+                bottom: 15,
+                left: 15,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      booking.packageTitle,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${booking.location} • ${booking.guests} Guests',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

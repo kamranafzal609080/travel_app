@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/models/booking_model.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 import 'package:travel_app/views/home/home_screen.dart';
 
@@ -7,12 +8,14 @@ class BookingSuccessScreen extends StatelessWidget {
   final String successTitle;
   final String successMessage;
   final VoidCallback? onViewReceipt;
+  final BookingModel? booking;
 
   const BookingSuccessScreen({
     super.key,
     this.successTitle = 'Congratulations!',
     this.successMessage = 'Your tour has been booked! You will\nget your tickets on your mail or\ncheck your profile.',
     this.onViewReceipt,
+    this.booking,
   });
 
   @override
@@ -98,7 +101,9 @@ class BookingSuccessScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 52,
                 child: TextButton(
-                  onPressed: onViewReceipt ?? () {},
+                  onPressed: onViewReceipt ?? () {
+                    // EReceipt deleted as per task
+                  },
                   style: TextButton.styleFrom(
                     backgroundColor: Theme.of(context).brightness == Brightness.dark 
                         ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),

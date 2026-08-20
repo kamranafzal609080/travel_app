@@ -1,13 +1,140 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/models/flight_model.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 import 'package:travel_app/widgets/barcode_widget.dart';
 
-class BoardingPassScreen extends StatelessWidget {
-  const BoardingPassScreen({super.key});
+class BoardingPassScreen extends StatefulWidget {
+  final FlightModel? flight;
+  final String seat;
+
+  const BoardingPassScreen({
+    super.key,
+    this.flight,
+    this.seat = 'B2',
+  });
+
+  @override
+  State<BoardingPassScreen> createState() => _BoardingPassScreenState();
+}
+
+class _BoardingPassScreenState extends State<BoardingPassScreen> {
+  bool _isDownloading = false;
+
+  Future<void> _downloadTicket() async {
+    if (widget.flight == null) return;
+    setState(() => _isDownloading = true);
+    try {
+      final pdf = pw.Document();
+      final flight = widget.flight!;
+
+      pdf.addPage(
+        pw.Page(
+          pageFormat: PdfPageFormat.a4,
+          build: (pw.Context context) {
+            return pw.Padding(
+              padding: const pw.EdgeInsets.all(40),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text('Boarding Pass', style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
+                  pw.SizedBox(height: 30),
+                  pw.Text('Passenger: MD Rafi Islam'),
+                  pw.SizedBox(height: 20),
+                  pw.Divider(),
+                  pw.SizedBox(height: 20),
+                  pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text('From'),
+                          pw.Text(flight.fromCode, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+                          pw.Text(flight.fromCity),
+                        ],
+                      ),
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.end,
+                        children: [
+                          pw.Text('To'),
+                          pw.Text(flight.toCode, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+                          pw.Text(flight.toCity),
+                        ],
+                      ),
+                    ],
+                  ),
+                  pw.SizedBox(height: 30),
+                  pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      _pdfDetail('Date', DateFormat('dd MMM, yyyy').format(flight.date)),
+                      _pdfDetail('Time', flight.departureTime),
+                    ],
+                  ),
+                  pw.SizedBox(height: 20),
+                  pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      _pdfDetail('Seat', widget.seat),
+                      _pdfDetail('Gate', flight.gate),
+                    ],
+                  ),
+                  pw.SizedBox(height: 20),
+                  pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      _pdfDetail('Flight No', flight.flightNo),
+                      _pdfDetail('Class', flight.flightClass),
+                    ],
+                  ),
+                  pw.SizedBox(height: 50),
+                  pw.Center(child: pw.Text('Enjoy your flight with ${flight.airlineName}!')),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+
+      await Printing.layoutPdf(onLayout: (PdfPageFormat format) async => pdf.save());
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ticket downloaded successfully!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to download ticket: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isDownloading = false);
+      }
+    }
+  }
+
+  pw.Widget _pdfDetail(String label, String value) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(label, style: const pw.TextStyle(fontSize: 10)),
+        pw.Text(value, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final displayFlight = widget.flight;
+    
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -63,7 +190,7 @@ class BoardingPassScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'MD Rafi Islam',
+                                'MD Rafi Islam', // Demo name
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -81,11 +208,12 @@ class BoardingPassScreen extends StatelessWidget {
                             ],
                           ),
                           const Spacer(),
-                          Image.network(
-                            'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/American_Airlines_logo_2013.svg/1200px-American_Airlines_logo_2013.svg.png',
-                            width: 38,
-                            errorBuilder: (_, __, ___) => const Icon(Icons.airplanemode_active, color: AppColors.primaryBlue),
-                          ),
+                          if (displayFlight != null)
+                            Image.network(
+                              displayFlight.airlineLogo,
+                              width: 38,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.airplanemode_active, color: AppColors.primaryBlue),
+                            ),
                         ],
                       ),
                     ),
@@ -94,120 +222,121 @@ class BoardingPassScreen extends StatelessWidget {
                     _buildTicketDivider(context),
 
                     // Flight Info Section
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(25, 25, 25, 30),
-                      child: Column(
-                        children: [
-                          // NYC --- SIN
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildLocationCode('NYC', const Color(0xFFFFB547)),
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                                  child: Row(
-                                    children: [
-                                      const Expanded(child: _DashedLine()),
-                                      const Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: 8),
-                                        child: Icon(
-                                          Icons.airplanemode_active,
-                                          color: AppColors.primaryBlue,
-                                          size: 20,
+                    if (displayFlight != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(25, 25, 25, 30),
+                        child: Column(
+                          children: [
+                            // NYC --- SIN
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _buildLocationCode(displayFlight.fromCode, const Color(0xFFFFB547)),
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                                    child: Row(
+                                      children: [
+                                        const Expanded(child: _DashedLine()),
+                                        const Padding(
+                                          padding: EdgeInsets.symmetric(horizontal: 8),
+                                          child: Icon(
+                                            Icons.airplanemode_active,
+                                            color: AppColors.primaryBlue,
+                                            size: 20,
+                                          ),
                                         ),
-                                      ),
-                                      const Expanded(child: _DashedLine()),
-                                    ],
+                                        const Expanded(child: _DashedLine()),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                              _buildLocationCode('SIN', const Color(0xFF7A6AFE)),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                'New York',
-                                style: TextStyle(fontSize: 12, color: AppColors.secondaryGrey, fontWeight: FontWeight.w500),
-                              ),
-                              Text(
-                                '06h 30m',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: Theme.of(context).colorScheme.onSurface,
+                                _buildLocationCode(displayFlight.toCode, const Color(0xFF7A6AFE)),
+                              ],
+                            ),
+                            const SizedBox(height: 5),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  displayFlight.fromCity,
+                                  style: const TextStyle(fontSize: 12, color: AppColors.secondaryGrey, fontWeight: FontWeight.w500),
                                 ),
-                              ),
-                              const Text(
-                                'Singapore',
-                                style: TextStyle(fontSize: 12, color: AppColors.secondaryGrey, fontWeight: FontWeight.w500),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 35),
-                          // Times
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '19:00',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: Theme.of(context).colorScheme.onSurface,
+                                Text(
+                                  displayFlight.duration,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Theme.of(context).colorScheme.onSurface,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                '01:30',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: Theme.of(context).colorScheme.onSurface,
+                                Text(
+                                  displayFlight.toCity,
+                                  style: const TextStyle(fontSize: 12, color: AppColors.secondaryGrey, fontWeight: FontWeight.w500),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'June 07, 2023',
-                                style: TextStyle(fontSize: 11, color: AppColors.secondaryGrey, fontWeight: FontWeight.w500),
-                              ),
-                              Text(
-                                'June 08, 2023',
-                                style: TextStyle(fontSize: 11, color: AppColors.secondaryGrey, fontWeight: FontWeight.w500),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 45),
-                          // Grid of details
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildDetailItem('Gate', 'B2', context),
-                              _buildDetailItem('Seat', 'A1, A2', context),
-                              _buildDetailItem('Flight No', 'RD8CV', context),
-                              _buildDetailItem('Class', 'RD8CV', context),
-                            ],
-                          ),
-                        ],
+                              ],
+                            ),
+                            const SizedBox(height: 35),
+                            // Times
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  displayFlight.departureTime,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: Theme.of(context).colorScheme.onSurface,
+                                  ),
+                                ),
+                                Text(
+                                  displayFlight.arrivalTime,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: Theme.of(context).colorScheme.onSurface,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  DateFormat('MMMM dd, yyyy').format(displayFlight.date),
+                                  style: const TextStyle(fontSize: 11, color: AppColors.secondaryGrey, fontWeight: FontWeight.w500),
+                                ),
+                                Text(
+                                  DateFormat('MMMM dd, yyyy').format(displayFlight.date), // Assuming same day for now
+                                  style: const TextStyle(fontSize: 11, color: AppColors.secondaryGrey, fontWeight: FontWeight.w500),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 45),
+                            // Grid of details
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _buildDetailItem('Gate', displayFlight.gate, context),
+                                _buildDetailItem('Seat', widget.seat, context),
+                                _buildDetailItem('Flight No', displayFlight.flightNo, context),
+                                _buildDetailItem('Class', displayFlight.flightClass, context),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
 
                     // Dashed Line with Cutouts
                     _buildTicketDivider(context),
 
                     // Barcode Section
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(24, 30, 24, 35),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 30, 24, 35),
                       child: Column(
                         children: [
-                          Text(
+                          const Text(
                             'Scan this barcode!',
                             style: TextStyle(
                               fontSize: 12,
@@ -215,9 +344,9 @@ class BoardingPassScreen extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          SizedBox(height: 20),
+                          const SizedBox(height: 20),
                           BarcodeWidget(
-                            data: "MDRAFIISLAM320",
+                            data: "PASSENGER-${displayFlight?.id ?? 'DEMO'}",
                             height: 70,
                           ),
                         ],
@@ -229,8 +358,8 @@ class BoardingPassScreen extends StatelessWidget {
             ),
             const SizedBox(height: 45),
             PrimaryButton(
-              text: 'Download Ticket',
-              onPressed: () {},
+              text: _isDownloading ? 'Generating...' : 'Download Ticket',
+              onPressed: _isDownloading ? null : _downloadTicket,
             ),
             const SizedBox(height: 30),
           ],

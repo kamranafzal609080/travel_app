@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 import 'select_flight_screen.dart';
@@ -14,6 +15,8 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
   late TabController _tabController;
   String selectedClass = 'Economy';
   int persons = 2;
+  DateTime departureDate = DateTime.now().add(const Duration(days: 1));
+  DateTime returnDate = DateTime.now().add(const Duration(days: 8));
 
   @override
   void initState() {
@@ -25,6 +28,27 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+
+  Future<void> _selectDate(BuildContext context, bool isDeparture) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: isDeparture ? departureDate : returnDate,
+      firstDate: DateTime.now(),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null) {
+      setState(() {
+        if (isDeparture) {
+          departureDate = picked;
+          if (departureDate.isAfter(returnDate)) {
+            returnDate = departureDate.add(const Duration(days: 7));
+          }
+        } else {
+          returnDate = picked;
+        }
+      });
+    }
   }
 
   @override
@@ -113,9 +137,21 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
             // DEPARTURE & RETURN
             Row(
               children: [
-                Expanded(child: _buildInputField('Departure', '07 June, 2023')),
+                Expanded(
+                  child: _buildInputField(
+                    'Departure', 
+                    DateFormat('dd MMMM, yyyy').format(departureDate),
+                    onTap: () => _selectDate(context, true),
+                  ),
+                ),
                 const SizedBox(width: 15),
-                Expanded(child: _buildInputField('Return', '15 June, 2023')),
+                Expanded(
+                  child: _buildInputField(
+                    'Return', 
+                    DateFormat('dd MMMM, yyyy').format(returnDate),
+                    onTap: () => _selectDate(context, false),
+                  ),
+                ),
               ],
             ),
             
@@ -147,7 +183,7 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '02 Persons',
+                  '${persons.toString().padLeft(2, '0')} Persons',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -208,7 +244,15 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const SelectFlightScreen()),
+                  MaterialPageRoute(
+                    builder: (context) => SelectFlightScreen(
+                      fromCity: 'New York',
+                      toCity: 'Singapore',
+                      selectedDate: departureDate,
+                      passengerCount: persons,
+                      flightClass: selectedClass,
+                    ),
+                  ),
                 );
               },
             ),
@@ -219,35 +263,38 @@ class _SearchFlightScreenState extends State<SearchFlightScreen> with SingleTick
     );
   }
 
-  Widget _buildInputField(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 15, bottom: 8),
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFB0B0B0)),
-          ),
-        ),
-        Container(
-          height: 60,
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Theme.of(context).dividerColor),
-          ),
-          child: Align(
-            alignment: Alignment.centerLeft,
+  Widget _buildInputField(String label, String value, {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 15, bottom: 8),
             child: Text(
-              value,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface),
+              label,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFB0B0B0)),
             ),
           ),
-        ),
-      ],
+          Container(
+            height: 60,
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Theme.of(context).dividerColor),
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

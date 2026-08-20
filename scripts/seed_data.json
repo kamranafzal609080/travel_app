@@ -15,7 +15,9 @@
       "isPopular": true,
       "isTop": true,
       "isFeatured": true,
-      "category": "package"
+      "category": "package",
+      "latitude": 11.9674,
+      "longitude": 121.9184
     },
     {
       "title": "Apanemo Resort",
@@ -32,7 +34,9 @@
       "isPopular": true,
       "isTop": false,
       "isFeatured": false,
-      "category": "resort"
+      "category": "resort",
+      "latitude": 36.3582,
+      "longitude": 25.3725
     },
     {
       "title": "Laguna Resort",
@@ -49,7 +53,9 @@
       "isPopular": true,
       "isTop": false,
       "isFeatured": false,
-      "category": "resort"
+      "category": "resort",
+      "latitude": -8.7758,
+      "longitude": 115.2269
     },
     {
       "title": "Imperial Luxury Hotel",
@@ -66,7 +72,9 @@
       "isPopular": false,
       "isTop": true,
       "isFeatured": false,
-      "category": "hotel"
+      "category": "hotel",
+      "latitude": -27.4698,
+      "longitude": 153.0251
     },
     {
       "title": "Waikaboot Beach Hotel",
@@ -83,7 +91,9 @@
       "isPopular": false,
       "isTop": true,
       "isFeatured": false,
-      "category": "hotel"
+      "category": "hotel",
+      "latitude": -36.8485,
+      "longitude": 174.7633
     },
     {
       "title": "Antlers Hilton Resort",
@@ -100,7 +110,9 @@
       "isPopular": false,
       "isTop": true,
       "isFeatured": false,
-      "category": "hotel"
+      "category": "hotel",
+      "latitude": 1.3521,
+      "longitude": 103.8198
     },
     {
       "title": "Desert Rose Resort",
@@ -117,7 +129,9 @@
       "isPopular": true,
       "isTop": false,
       "isFeatured": false,
-      "category": "resort"
+      "category": "resort",
+      "latitude": 25.2048,
+      "longitude": 55.2708
     },
     {
       "title": "Mountain View Villa",
@@ -134,7 +148,9 @@
       "isPopular": false,
       "isTop": false,
       "isFeatured": false,
-      "category": "resort"
+      "category": "resort",
+      "latitude": 46.0207,
+      "longitude": 7.7491
     }
   ],
   "places": [
@@ -146,7 +162,9 @@
       "visits": 1200,
       "trendingScore": 95,
       "description": "Venice's main waterway, lined with magnificent Renaissance palaces.",
-      "gallery": ["assets/images/place_1.jpeg"]
+      "gallery": ["assets/images/place_1.jpeg"],
+      "latitude": 45.4375,
+      "longitude": 12.3358
     },
     {
       "title": "The Great Bridge",
@@ -156,7 +174,9 @@
       "visits": 800,
       "trendingScore": 80,
       "description": "Iconic Victorian suspension bridge over the River Thames.",
-      "gallery": ["assets/images/place_2.jpeg"]
+      "gallery": ["assets/images/place_2.jpeg"],
+      "latitude": 51.5058,
+      "longitude": -0.0754
     },
     {
       "title": "The Golden City",
@@ -166,7 +186,9 @@
       "visits": 1500,
       "trendingScore": 99,
       "description": "The spiritual and artistic heart of Rome.",
-      "gallery": ["assets/images/place_3.jpeg"]
+      "gallery": ["assets/images/place_3.jpeg"],
+      "latitude": 41.9029,
+      "longitude": 12.4534
     },
     {
       "title": "Santorini Blue Dome",
@@ -176,7 +198,9 @@
       "visits": 950,
       "trendingScore": 88,
       "description": "World-famous whitewashed architecture overlooking the Aegean Sea.",
-      "gallery": ["assets/images/place_4.jpeg"]
+      "gallery": ["assets/images/place_4.jpeg"],
+      "latitude": 36.4618,
+      "longitude": 25.3753
     },
     {
       "title": "Machu Picchu",
@@ -186,7 +210,9 @@
       "visits": 2000,
       "trendingScore": 92,
       "description": "Incan citadel set high in the Andes Mountains.",
-      "gallery": ["assets/images/gallery_1.jpeg"]
+      "gallery": ["assets/images/gallery_1.jpeg"],
+      "latitude": -13.1631,
+      "longitude": -72.5450
     }
   ]
 }

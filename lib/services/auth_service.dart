@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:travel_app/models/user_model.dart';
+import 'package:travel_app/services/user_service.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -21,7 +23,22 @@ class AuthService {
         idToken: googleAuth.idToken,
       );
 
-      await _auth.signInWithCredential(credential);
+      final UserCredential userCredential = await _auth.signInWithCredential(credential);
+      final User? user = userCredential.user;
+
+      if (user != null) {
+        final userService = UserService();
+        final profile = await userService.getUserProfile(user.uid);
+        if (profile == null) {
+          await userService.createUserProfile(UserModel(
+            uid: user.uid,
+            name: user.displayName ?? '',
+            email: user.email ?? '',
+            profileImage: user.photoURL ?? '',
+          ));
+        }
+      }
+
       return {
         'success': true,
         'message': 'Signed in with Google successfully.',

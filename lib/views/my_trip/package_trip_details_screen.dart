@@ -22,11 +22,17 @@ class PackageTripDetailsScreen extends StatelessWidget {
             top: 0,
             left: 0,
             right: 0,
-            child: Image.asset(
-              packageData['image'],
-              height: 400,
-              fit: BoxFit.cover,
-            ),
+            child: packageData['image'].startsWith('assets/')
+                ? Image.asset(
+                    packageData['image'],
+                    height: 400,
+                    fit: BoxFit.cover,
+                  )
+                : Image.network(
+                    packageData['image'],
+                    height: 400,
+                    fit: BoxFit.cover,
+                  ),
           ),
 
           // ================= CONTENT CARD =================

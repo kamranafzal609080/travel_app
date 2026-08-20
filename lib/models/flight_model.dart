@@ -73,4 +73,24 @@ class FlightModel {
       'gate': gate,
     };
   }
+
+  FlightModel copyWith({DateTime? date}) {
+    return FlightModel(
+      id: id,
+      fromCode: fromCode,
+      fromCity: fromCity,
+      toCode: toCode,
+      toCity: toCity,
+      duration: duration,
+      departureTime: departureTime,
+      arrivalTime: arrivalTime,
+      date: date ?? this.date,
+      airlineName: airlineName,
+      airlineLogo: airlineLogo,
+      price: price,
+      flightClass: flightClass,
+      flightNo: flightNo,
+      gate: gate,
+    );
+  }
 }

@@ -4,6 +4,8 @@ import 'package:travel_app/core/theme/app_colors.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 import 'package:travel_app/views/home/home_screen.dart';
 import 'package:travel_app/services/auth_service.dart';
+import 'package:travel_app/services/user_service.dart';
+import 'package:travel_app/models/user_model.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -70,6 +72,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
       // Save user's name in Firebase Authentication profile
       await credential.user?.updateDisplayName(fullName);
+
+      // Create Firestore profile
+      if (credential.user != null) {
+        final userService = UserService();
+        await userService.createUserProfile(UserModel(
+          uid: credential.user!.uid,
+          name: fullName,
+          email: email,
+        ));
+      }
 
       if (!mounted) return;
 

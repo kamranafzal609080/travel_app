@@ -1,8 +1,11 @@
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:travel_app/models/user_model.dart';
 
 class UserService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseStorage _storage = FirebaseStorage.instance;
   final String _collection = 'users';
 
   // Create profile
@@ -45,6 +48,27 @@ class UserService {
         'profileImage': imageUrl,
         'updatedAt': FieldValue.serverTimestamp(),
       });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // Upload profile image to Storage and update Firestore
+  Future<String> uploadProfileImage(String uid, File imageFile) async {
+    try {
+      // Storage structure: profile_images/{uid}/profile.jpg
+      final ref = _storage.ref().child('profile_images').child(uid).child('profile.jpg');
+      
+      // Upload the file
+      await ref.putFile(imageFile);
+      
+      // Get download URL
+      final downloadUrl = await ref.getDownloadURL();
+      
+      // Update Firestore
+      await updateProfileImage(uid, downloadUrl);
+      
+      return downloadUrl;
     } catch (e) {
       rethrow;
     }

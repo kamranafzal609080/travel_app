@@ -46,27 +46,41 @@ class PackageModel {
   });
 
   factory PackageModel.fromMap(String id, Map<String, dynamic> map) {
+    // Helper to parse price and rating which might be strings or numbers
+    double parseDouble(dynamic value) {
+      if (value == null) return 0.0;
+      if (value is num) return value.toDouble();
+      if (value is String) {
+        // Remove non-numeric characters except decimal point
+        final cleaned = value.replaceAll(RegExp(r'[^0-9.]'), '');
+        return double.tryParse(cleaned) ?? 0.0;
+      }
+      return 0.0;
+    }
+
     return PackageModel(
       id: id,
       title: map['title'] ?? '',
       image: map['image'] ?? '',
       location: map['location'] ?? '',
-      price: (map['price'] ?? 0).toDouble(),
+      price: parseDouble(map['price']),
       priceUnit: map['priceUnit'] ?? 'Night',
-      rating: (map['rating'] ?? 0).toDouble(),
-      reviews: map['reviews'] ?? '0',
+      rating: parseDouble(map['rating']),
+      reviews: map['reviews']?.toString() ?? '0',
       duration: map['duration'] ?? '',
       description: map['description'] ?? '',
       gallery: List<String>.from(map['gallery'] ?? []),
       included: List<String>.from(map['included'] ?? []),
-      latitude: (map['latitude'] as num?)?.toDouble(),
-      longitude: (map['longitude'] as num?)?.toDouble(),
+      latitude: parseDouble(map['latitude']),
+      longitude: parseDouble(map['longitude']),
       isPopular: map['isPopular'] ?? false,
       isTop: map['isTop'] ?? false,
       isFeatured: map['isFeatured'] ?? false,
       category: map['category'] ?? 'package',
-      createdAt: map['createdAt'] != null ? (map['createdAt'] as Timestamp).toDate() : null,
-      updatedAt: map['updatedAt'] != null ? (map['updatedAt'] as Timestamp).toDate() : null,
+      createdAt: map['createdAt'] != null && map['createdAt'] is Timestamp 
+          ? (map['createdAt'] as Timestamp).toDate() : null,
+      updatedAt: map['updatedAt'] != null && map['updatedAt'] is Timestamp 
+          ? (map['updatedAt'] as Timestamp).toDate() : null,
     );
   }
 

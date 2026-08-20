@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travel_app/models/package_model.dart';
 import 'package:travel_app/views/home/flight_details_screen.dart';
 import 'package:travel_app/views/hotels/hotel_details_screen.dart';
 import 'package:travel_app/views/home/transport_details_screen.dart';
@@ -9,10 +10,12 @@ import 'package:travel_app/widgets/primary_button.dart';
 
 class PackageDetailsScreen extends StatefulWidget {
   final bool isBookingState;
+  final PackageModel? package;
 
   const PackageDetailsScreen({
     super.key,
     this.isBookingState = false,
+    this.package,
   });
 
   @override
@@ -22,6 +25,15 @@ class PackageDetailsScreen extends StatefulWidget {
 class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
   @override
   Widget build(BuildContext context) {
+    if (widget.package == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text('Package data not found.')),
+      );
+    }
+
+    final pkg = widget.package!;
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
@@ -31,11 +43,7 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
             top: 0,
             left: 0,
             right: 0,
-            child: Image.asset(
-              'assets/images/lind_boracay.jpeg',
-              height: 400,
-              fit: BoxFit.cover,
-            ),
+            child: _buildImage(pkg.image, height: 400),
           ),
 
           // ================= CONTENT CARD =================
@@ -64,7 +72,7 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                'The Lind Boracay Resort',
+                                pkg.title,
                                 style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
@@ -88,9 +96,9 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
                               color: Color(0xFFFF685B),
                             ),
                             const SizedBox(width: 4),
-                            const Text(
-                              'East Evritania, Singapore',
-                              style: TextStyle(
+                            Text(
+                              pkg.location,
+                              style: const TextStyle(
                                 fontSize: 12,
                                 color: AppColors.secondaryGrey,
                                 fontWeight: FontWeight.w500,
@@ -98,19 +106,19 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
                             ),
                             const Spacer(),
                             RichText(
-                              text: const TextSpan(
+                              text: TextSpan(
                                 children: [
                                   TextSpan(
-                                    text: '\$520',
-                                    style: TextStyle(
+                                    text: '\$${pkg.price.toInt()}',
+                                    style: const TextStyle(
                                       color: AppColors.primaryBlue,
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                   TextSpan(
-                                    text: '/Person',
-                                    style: TextStyle(
+                                    text: '/${pkg.priceUnit}',
+                                    style: const TextStyle(
                                       color: AppColors.secondaryGrey,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w500,
@@ -169,7 +177,7 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '4.8',
+                              pkg.rating.toString(),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
@@ -185,7 +193,9 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => const CheckAvailabilityScreen(),
+                                      builder: (context) => CheckAvailabilityScreen(
+                                        package: pkg,
+                                      ),
                                     ),
                                   );
                                 },
@@ -224,12 +234,9 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
 
                         const SizedBox(height: 12),
 
-                        const Text(
-                          'The Lind Boracay Resort has been selected as one '
-                          'of the best places for your perfect holiday. Enjoy '
-                          'beautiful views, comfortable accommodation and '
-                          'an unforgettable travel experience.',
-                          style: TextStyle(
+                        Text(
+                          pkg.description,
+                          style: const TextStyle(
                             fontSize: 13,
                             height: 1.7,
                             color: Color(0xFF7C858A),
@@ -324,7 +331,7 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
 
                         const SizedBox(height: 15),
 
-                        _galleryLayout(),
+                        _galleryLayout(pkg.gallery),
 
                         const SizedBox(height: 25),
 
@@ -341,9 +348,9 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
                               ),
                               child: TextButton(
                                 onPressed: () {},
-                                child: const Text(
-                                  'See all 156 Photos',
-                                  style: TextStyle(
+                                child: Text(
+                                  'See all ${pkg.gallery.length} Photos',
+                                  style: const TextStyle(
                                     color: AppColors.primaryBlue,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -362,15 +369,7 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
                             ),
                           ),
                           const SizedBox(height: 15),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: Image.asset(
-                              'assets/images/map.jpeg',
-                              width: double.infinity,
-                              height: 160,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
+                          _buildMap(pkg),
                           const SizedBox(height: 40),
                         ],
 
@@ -381,7 +380,9 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const CheckAvailabilityScreen(),
+                                builder: (context) => CheckAvailabilityScreen(
+                                  package: pkg,
+                                ),
                               ),
                             );
                           },
@@ -406,6 +407,155 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMap(PackageModel pkg) {
+    // For demo purposes, we use a decorative map representation 
+    // to ensure visibility even without API billing/configuration.
+    return Container(
+      width: double.infinity,
+      height: 160,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/map.jpeg'),
+          fit: BoxFit.cover,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Subtle overlay to give it a branded map feel
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              color: AppColors.primaryBlue.withValues(alpha: 0.05),
+            ),
+          ),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.location_on,
+                  color: Color(0xFFFF685B),
+                  size: 48,
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    pkg.location,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.darkHeading,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Coordinate technical overlay to demonstrate data binding
+          Positioned(
+            bottom: 12,
+            right: 15,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.my_location, color: Colors.white, size: 10),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${pkg.latitude?.toStringAsFixed(4) ?? "0.0000"}, ${pkg.longitude?.toStringAsFixed(4) ?? "0.0000"}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Demo branding
+          Positioned(
+            bottom: 12,
+            left: 15,
+            child: Row(
+              children: [
+                Text(
+                  'Google',
+                  style: TextStyle(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.info_outline,
+                  size: 10,
+                  color: Colors.black.withValues(alpha: 0.3),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildImage(String path, {double? width, double? height}) {
+    if (path.startsWith('assets/')) {
+      return Image.asset(
+        path,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _imageError(width, height),
+      );
+    } else {
+      return Image.network(
+        path,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _imageError(width, height),
+      );
+    }
+  }
+
+  Widget _imageError(double? width, double? height) {
+    return Container(
+      width: width,
+      height: height,
+      color: Colors.grey[300],
+      child: const Icon(Icons.broken_image, color: Colors.grey),
     );
   }
 
@@ -504,12 +654,19 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
     );
   }
 
-  Widget _galleryLayout() {
+  Widget _galleryLayout(List<String> gallery) {
+    if (gallery.isEmpty) {
+      return const SizedBox(
+        height: 140,
+        child: Center(child: Text('No gallery images available')),
+      );
+    }
+
     return SizedBox(
       height: 140,
       child: Row(
         children: [
-          // Left Large Video Thumbnail
+          // Left Large Video Thumbnail (or first image)
           Expanded(
             flex: 2,
             child: ClipRRect(
@@ -517,10 +674,7 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    'assets/images/gallery_1.jpeg',
-                    fit: BoxFit.cover,
-                  ),
+                  _buildImage(gallery[0]),
                   Container(
                     color: Colors.black.withValues(alpha: 0.15),
                   ),
@@ -541,49 +695,43 @@ class _PackageDetailsScreenState extends State<PackageDetailsScreen> {
           ),
           const SizedBox(width: 10),
           // Right Column
-          Expanded(
-            flex: 1,
-            child: Column(
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(15),
-                    child: Image.asset(
-                      'assets/images/gallery_2.jpeg',
-                      width: double.infinity,
-                      fit: BoxFit.cover,
+          if (gallery.length > 1)
+            Expanded(
+              flex: 1,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(15),
+                      child: _buildImage(gallery[1]),
                     ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/images/gallery_3.jpeg',
-                            fit: BoxFit.cover,
+                  const SizedBox(height: 10),
+                  if (gallery.length > 2)
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: _buildImage(gallery[2]),
+                            ),
                           ),
-                        ),
+                          if (gallery.length > 3) ...[
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: _buildImage(gallery[3]),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/images/package_1.jpeg',
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                    ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

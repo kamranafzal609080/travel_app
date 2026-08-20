@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/models/place_model.dart';
 import 'package:travel_app/widgets/primary_button.dart';
 import 'select_flight_screen.dart';
 
 class PlaceDetailsScreen extends StatefulWidget {
-  final Map<String, dynamic> placeData;
+  final PlaceModel place;
   final bool isBookingState;
 
   const PlaceDetailsScreen({
     super.key,
-    required this.placeData,
+    required this.place,
     this.isBookingState = false,
   });
 
@@ -29,11 +30,22 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
             top: 0,
             left: 0,
             right: 0,
-            child: Image.asset(
-              widget.placeData['image'],
-              height: 400,
-              fit: BoxFit.cover,
-            ),
+            child: widget.place.image.startsWith('assets/')
+                ? Image.asset(
+                    widget.place.image,
+                    height: 400,
+                    fit: BoxFit.cover,
+                  )
+                : Image.network(
+                    widget.place.image,
+                    height: 400,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      height: 400,
+                      color: Colors.grey[300],
+                      child: const Icon(Icons.image_not_supported, size: 50),
+                    ),
+                  ),
           ),
 
           // ================= CONTENT CARD =================
@@ -62,7 +74,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                widget.placeData['title'],
+                                widget.place.title,
                                 style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
@@ -87,7 +99,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              widget.placeData['location'],
+                              widget.place.location,
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: AppColors.secondaryGrey,
@@ -137,7 +149,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              widget.placeData['rating'].toString(),
+                              widget.place.rating.toStringAsFixed(1),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
@@ -151,7 +163,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
 
                         // ================= ABOUT =================
                         Text(
-                          'About ${widget.placeData['title'].split(' ').take(2).join(' ')}',
+                          'About ${widget.place.title.split(' ').take(2).join(' ')}',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -161,12 +173,11 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
 
                         const SizedBox(height: 12),
 
-                        const Text(
-                          'Venice is a city in north-eastern Italy and the capital '
-                          'of the Veneto region. It is built on a group of 118 small '
-                          'islands that are separated by canals and linked by '
-                          'over 400 bridges.',
-                          style: TextStyle(
+                        Text(
+                          widget.place.description.isNotEmpty 
+                              ? widget.place.description 
+                              : 'No description available for this place.',
+                          style: const TextStyle(
                             fontSize: 13,
                             height: 1.7,
                             color: Color(0xFF7C858A),
@@ -176,37 +187,36 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                         const SizedBox(height: 30),
 
                         // ================= IMAGES AND VIDEOS =================
-                        Text(
-                          'Image and Videos',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface,
+                        if (widget.place.gallery.isNotEmpty) ...[
+                          Text(
+                            'Image and Videos',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
                           ),
-                        ),
-
-                        const SizedBox(height: 15),
-
-                        _galleryLayout(),
-
-                        const SizedBox(height: 25),
+                          const SizedBox(height: 15),
+                          _galleryLayout(),
+                          const SizedBox(height: 25),
+                        ],
 
                         // ================= CONDITIONAL SECTIONS (Only for Screen 41 / NOT Booking State) =================
                         if (!widget.isBookingState) ...[
+                          const SizedBox(height: 20),
                           Center(
                             child: Container(
                               width: double.infinity,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: Theme.of(context).brightness == Brightness.dark 
-                                    ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),
+                                color: const Color(0xFFF3FAFF),
                                 borderRadius: BorderRadius.circular(24),
                               ),
                               child: TextButton(
                                 onPressed: () {},
-                                child: const Text(
-                                  'See all 200+ Photos',
-                                  style: TextStyle(
+                                child: Text(
+                                  'See all ${widget.place.gallery.length > 4 ? widget.place.gallery.length : '200+'} Photos',
+                                  style: const TextStyle(
                                     color: AppColors.primaryBlue,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -225,15 +235,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                             ),
                           ),
                           const SizedBox(height: 15),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: Image.asset(
-                              'assets/images/map.jpeg',
-                              width: double.infinity,
-                              height: 160,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
+                          _buildMap(),
                           const SizedBox(height: 40),
                         ],
 
@@ -244,7 +246,7 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const SelectFlightScreen(),
+                                builder: (context) => SelectFlightScreen(place: widget.place),
                               ),
                             );
                           },
@@ -266,6 +268,73 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
               context: context,
               icon: Icons.arrow_back,
               onTap: () => Navigator.pop(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMap() {
+    return Container(
+      width: double.infinity,
+      height: 160,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/map.jpeg'),
+          fit: BoxFit.cover,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Subtle overlay
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              color: AppColors.primaryBlue.withValues(alpha: 0.05),
+            ),
+          ),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.location_on,
+                  color: Color(0xFFFF685B),
+                  size: 48,
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    widget.place.title.split(',').first,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1B1B1B),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -323,7 +392,9 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white, width: 2),
           image: DecorationImage(
-            image: AssetImage(asset),
+            image: asset.startsWith('assets/') 
+                ? AssetImage(asset) as ImageProvider
+                : NetworkImage(asset),
             fit: BoxFit.cover,
           ),
         ),
@@ -332,11 +403,14 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
   }
 
   Widget _galleryLayout() {
+    final gallery = widget.place.gallery;
+    if (gallery.isEmpty) return const SizedBox.shrink();
+
     return SizedBox(
-      height: 140,
+      height: 160,
       child: Row(
         children: [
-          // Left Large Video Thumbnail
+          // Left Large Video Thumbnail (first image)
           Expanded(
             flex: 2,
             child: ClipRRect(
@@ -344,21 +418,18 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    'assets/images/gallery_1.jpeg',
-                    fit: BoxFit.cover,
-                  ),
+                  _displayGalleryImage(gallery[0]),
                   Container(
-                    color: Colors.black.withValues(alpha: 0.15),
+                    color: Colors.black.withValues(alpha: 0.1),
                   ),
                   const Center(
                     child: CircleAvatar(
-                      radius: 18,
+                      radius: 20,
                       backgroundColor: Colors.white,
                       child: Icon(
-                        Icons.play_arrow,
+                        Icons.play_arrow_rounded,
                         color: AppColors.primaryBlue,
-                        size: 24,
+                        size: 30,
                       ),
                     ),
                   ),
@@ -367,52 +438,50 @@ class _PlaceDetailsScreenState extends State<PlaceDetailsScreen> {
             ),
           ),
           const SizedBox(width: 10),
-          // Right Column
-          Expanded(
-            flex: 1,
-            child: Column(
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(15),
-                    child: Image.asset(
-                      'assets/images/gallery_2.jpeg',
-                      width: double.infinity,
-                      fit: BoxFit.cover,
+          // Right Column: Stacked Thumbnails
+          if (gallery.length > 1)
+            Expanded(
+              flex: 1,
+              child: Column(
+                children: [
+                  // Thumb 1
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: _displayGalleryImage(gallery[1]),
                     ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/images/gallery_3.jpeg',
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                  // Thumb 2
+                  if (gallery.length > 2) ...[
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: _displayGalleryImage(gallery[2]),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/images/package_1.jpeg',
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                    ),
+                  ],
+                  // Thumb 3
+                  if (gallery.length > 3) ...[
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: _displayGalleryImage(gallery[3]),
                       ),
-                    ],
-                  ),
-                ),
-              ],
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
+  }
+
+  Widget _displayGalleryImage(String path) {
+    return path.startsWith('assets/')
+        ? Image.asset(path, fit: BoxFit.cover)
+        : Image.network(path, fit: BoxFit.cover, errorBuilder: (c, e, s) => Container(color: Colors.grey));
   }
 }
