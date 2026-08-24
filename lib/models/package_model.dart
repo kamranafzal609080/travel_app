@@ -47,15 +47,15 @@ class PackageModel {
 
   factory PackageModel.fromMap(String id, Map<String, dynamic> map) {
     // Helper to parse price and rating which might be strings or numbers
-    double parseDouble(dynamic value) {
-      if (value == null) return 0.0;
+    double? parseDouble(dynamic value) {
+      if (value == null) return null;
       if (value is num) return value.toDouble();
       if (value is String) {
-        // Remove non-numeric characters except decimal point
-        final cleaned = value.replaceAll(RegExp(r'[^0-9.]'), '');
-        return double.tryParse(cleaned) ?? 0.0;
+        // Remove non-numeric characters except decimal point and minus sign
+        final cleaned = value.replaceAll(RegExp(r'[^-0-9.]'), '');
+        return double.tryParse(cleaned);
       }
-      return 0.0;
+      return null;
     }
 
     return PackageModel(
@@ -63,9 +63,9 @@ class PackageModel {
       title: map['title'] ?? '',
       image: map['image'] ?? '',
       location: map['location'] ?? '',
-      price: parseDouble(map['price']),
+      price: parseDouble(map['price']) ?? 0.0,
       priceUnit: map['priceUnit'] ?? 'Night',
-      rating: parseDouble(map['rating']),
+      rating: parseDouble(map['rating']) ?? 0.0,
       reviews: map['reviews']?.toString() ?? '0',
       duration: map['duration'] ?? '',
       description: map['description'] ?? '',

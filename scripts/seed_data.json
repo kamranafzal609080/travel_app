@@ -10,8 +10,18 @@
       "reviews": "5K+",
       "duration": "2 days 3 night full package",
       "description": "The Lind Boracay Resort has been selected as one of the best places for your perfect holiday. Enjoy beautiful views, comfortable accommodation and an unforgettable travel experience.",
-      "gallery": ["assets/images/gallery_1.jpeg", "assets/images/gallery_2.jpeg", "assets/images/gallery_3.jpeg"],
-      "included": ["flight", "transfer", "hotel", "food"],
+      "gallery": [
+        "assets/images/gallery_1.jpeg",
+        "assets/images/gallery_2.jpeg",
+        "assets/images/gallery_3.jpeg",
+        "assets/images/lind_boracay.jpeg"
+      ],
+      "included": [
+        "flight",
+        "transfer",
+        "hotel",
+        "food"
+      ],
       "isPopular": true,
       "isTop": true,
       "isFeatured": true,
@@ -29,8 +39,17 @@
       "reviews": "2.1K",
       "duration": "3 days 2 night",
       "description": "A luxury resort in the heart of Santorini with stunning caldera views.",
-      "gallery": ["assets/images/hotel_1.jpeg", "assets/images/hotel_2.jpeg"],
-      "included": ["transfer", "hotel", "food"],
+      "gallery": [
+        "assets/images/hotel_1.jpeg",
+        "assets/images/hotel_2.jpeg",
+        "assets/images/hotel_3.jpeg",
+        "assets/images/hotel_4.jpeg"
+      ],
+      "included": [
+        "transfer",
+        "hotel",
+        "food"
+      ],
       "isPopular": true,
       "isTop": false,
       "isFeatured": false,
@@ -48,8 +67,17 @@
       "reviews": "1.8K",
       "duration": "4 days 3 night",
       "description": "Experience the tropical paradise of Bali in our luxury lagoon-side resort.",
-      "gallery": ["assets/images/hotel_3.jpeg", "assets/images/hotel_4.jpeg"],
-      "included": ["flight", "hotel", "food"],
+      "gallery": [
+        "assets/images/hotel_3.jpeg",
+        "assets/images/hotel_4.jpeg",
+        "assets/images/hotel_5.jpeg",
+        "assets/images/hotel_6.jpeg"
+      ],
+      "included": [
+        "flight",
+        "hotel",
+        "food"
+      ],
       "isPopular": true,
       "isTop": false,
       "isFeatured": false,
@@ -67,8 +95,16 @@
       "reviews": "2K",
       "duration": "1 Night",
       "description": "The ultimate luxury experience in Queensland with world-class amenities.",
-      "gallery": ["assets/images/hotel_5.jpeg"],
-      "included": ["hotel", "food"],
+      "gallery": [
+        "assets/images/hotel_5.jpeg",
+        "assets/images/hotel_1.jpeg",
+        "assets/images/hotel_2.jpeg",
+        "assets/images/hotel_3.jpeg"
+      ],
+      "included": [
+        "hotel",
+        "food"
+      ],
       "isPopular": false,
       "isTop": true,
       "isFeatured": false,
@@ -86,8 +122,16 @@
       "reviews": "1.4K",
       "duration": "1 Night",
       "description": "Beachfront hotel with spectacular ocean views and private beach access.",
-      "gallery": ["assets/images/hotel_6.jpeg"],
-      "included": ["hotel", "transfer"],
+      "gallery": [
+        "assets/images/hotel_6.jpeg",
+        "assets/images/hotel_2.jpeg",
+        "assets/images/hotel_3.jpeg",
+        "assets/images/hotel_4.jpeg"
+      ],
+      "included": [
+        "hotel",
+        "transfer"
+      ],
       "isPopular": false,
       "isTop": true,
       "isFeatured": false,
@@ -105,8 +149,16 @@
       "reviews": "920",
       "duration": "1 Night",
       "description": "Modern urban resort in the heart of Singapore, perfect for business and leisure.",
-      "gallery": ["assets/images/hotel_7.jpeg"],
-      "included": ["hotel", "food"],
+      "gallery": [
+        "assets/images/hotel_7.jpeg",
+        "assets/images/hotel_1.jpeg",
+        "assets/images/hotel_4.jpeg",
+        "assets/images/hotel_5.jpeg"
+      ],
+      "included": [
+        "hotel",
+        "food"
+      ],
       "isPopular": false,
       "isTop": true,
       "isFeatured": false,
@@ -124,8 +176,18 @@
       "reviews": "3.2K",
       "duration": "5 days 4 night",
       "description": "Luxurious desert oasis offering camel safaris and high-end sand dune dining.",
-      "gallery": ["assets/images/gallery_1.jpeg"],
-      "included": ["flight", "transfer", "hotel", "food"],
+      "gallery": [
+        "assets/images/gallery_1.jpeg",
+        "assets/images/hotel_3.jpeg",
+        "assets/images/hotel_6.jpeg",
+        "assets/images/hotel_7.jpeg"
+      ],
+      "included": [
+        "flight",
+        "transfer",
+        "hotel",
+        "food"
+      ],
       "isPopular": true,
       "isTop": false,
       "isFeatured": false,
@@ -143,8 +205,16 @@
       "reviews": "850",
       "duration": "3 days 2 night",
       "description": "Private villa with direct views of the Matterhorn, perfect for skiing enthusiasts.",
-      "gallery": ["assets/images/gallery_2.jpeg"],
-      "included": ["transfer", "hotel"],
+      "gallery": [
+        "assets/images/gallery_2.jpeg",
+        "assets/images/hotel_4.jpeg",
+        "assets/images/hotel_5.jpeg",
+        "assets/images/hotel_7.jpeg"
+      ],
+      "included": [
+        "transfer",
+        "hotel"
+      ],
       "isPopular": false,
       "isTop": false,
       "isFeatured": false,
@@ -162,7 +232,9 @@
       "visits": 1200,
       "trendingScore": 95,
       "description": "Venice's main waterway, lined with magnificent Renaissance palaces.",
-      "gallery": ["assets/images/place_1.jpeg"],
+      "gallery": [
+        "assets/images/place_1.jpeg"
+      ],
       "latitude": 45.4375,
       "longitude": 12.3358
     },
@@ -174,7 +246,9 @@
       "visits": 800,
       "trendingScore": 80,
       "description": "Iconic Victorian suspension bridge over the River Thames.",
-      "gallery": ["assets/images/place_2.jpeg"],
+      "gallery": [
+        "assets/images/place_2.jpeg"
+      ],
       "latitude": 51.5058,
       "longitude": -0.0754
     },
@@ -186,7 +260,9 @@
       "visits": 1500,
       "trendingScore": 99,
       "description": "The spiritual and artistic heart of Rome.",
-      "gallery": ["assets/images/place_3.jpeg"],
+      "gallery": [
+        "assets/images/place_3.jpeg"
+      ],
       "latitude": 41.9029,
       "longitude": 12.4534
     },
@@ -198,7 +274,9 @@
       "visits": 950,
       "trendingScore": 88,
       "description": "World-famous whitewashed architecture overlooking the Aegean Sea.",
-      "gallery": ["assets/images/place_4.jpeg"],
+      "gallery": [
+        "assets/images/place_4.jpeg"
+      ],
       "latitude": 36.4618,
       "longitude": 25.3753
     },
@@ -210,9 +288,11 @@
       "visits": 2000,
       "trendingScore": 92,
       "description": "Incan citadel set high in the Andes Mountains.",
-      "gallery": ["assets/images/gallery_1.jpeg"],
+      "gallery": [
+        "assets/images/gallery_1.jpeg"
+      ],
       "latitude": -13.1631,
-      "longitude": -72.5450
+      "longitude": -72.545
     }
   ]
 }

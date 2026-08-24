@@ -18,9 +18,10 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _notificationEnabled = true;
   bool _emailNotificationEnabled = false;
-  
+
   final UserService _userService = UserService();
   final User? _currentUser = FirebaseAuth.instance.currentUser;
+
   UserModel? _userModel;
 
   @override
@@ -31,8 +32,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _loadUserProfile() async {
     if (_currentUser == null) return;
+
     try {
-      final user = await _userService.getUserProfile(_currentUser.uid);
+      final user = await _userService.getUserProfile(
+        _currentUser.uid,
+      );
+
       if (mounted) {
         setState(() {
           _userModel = user;
@@ -46,82 +51,176 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final themeManager = ThemeManager();
+
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
+
       bottomNavigationBar: _bottomNavigation(),
+
       body: SafeArea(
         child: Column(
           children: [
-            // Header
+            // ====================================================
+            // HEADER
+            // ====================================================
+
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 15,
+              ),
+
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment:
+                MainAxisAlignment.spaceBetween,
+
                 children: [
+                  // Profile image
                   CircleAvatar(
                     radius: 22,
-                    backgroundImage: (_userModel?.profileImage.isNotEmpty ?? false)
-                        ? NetworkImage(_userModel!.profileImage) as ImageProvider
-                        : const AssetImage('assets/images/profile_64.jpg'),
-                    backgroundColor: const Color(0xFFF3FAFF),
+
+                    backgroundImage:
+                    (_userModel?.profileImage
+                        .isNotEmpty ??
+                        false)
+                        ? NetworkImage(
+                      _userModel!.profileImage,
+                    )
+                        : const AssetImage(
+                      'assets/images/profile_64.jpg',
+                    ),
+
+                    backgroundColor:
+                    colorScheme.surface,
                   ),
-                  const Text(
+
+                  // Title
+                  Text(
                     'Settings',
+
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.darkHeading,
+                      color: colorScheme.onSurface,
                     ),
                   ),
+
+                  // Menu
                   GestureDetector(
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const HamburgerMenuScreen()),
-                      ).then((_) => _loadUserProfile());
+                        MaterialPageRoute(
+                          builder: (context) =>
+                          const HamburgerMenuScreen(),
+                        ),
+                      ).then(
+                            (_) => _loadUserProfile(),
+                      );
                     },
+
                     child: Container(
                       width: 40,
                       height: 40,
+
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8F8F8),
-                        borderRadius: BorderRadius.circular(12),
+                        color: colorScheme.surface,
+                        borderRadius:
+                        BorderRadius.circular(12),
+
+                        border: Border.all(
+                          color:
+                          theme.dividerColor,
+                        ),
                       ),
-                      child: const Icon(Icons.grid_view_rounded, size: 20),
+
+                      child: Icon(
+                        Icons.grid_view_rounded,
+                        size: 20,
+                        color:
+                        colorScheme.onSurface,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 50),
+            const SizedBox(
+              height: 50,
+            ),
 
-            // Settings Options
+            // ====================================================
+            // SETTINGS OPTIONS
+            // ====================================================
+
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding:
+                const EdgeInsets.symmetric(
+                  horizontal: 24,
+                ),
+
                 children: [
+                  // Notification
                   _buildToggleRow(
                     'Notification',
                     _notificationEnabled,
-                    (val) => setState(() => _notificationEnabled = val),
+                        (value) {
+                      setState(() {
+                        _notificationEnabled =
+                            value;
+                      });
+                    },
                   ),
+
                   _buildDivider(),
+
+                  // Dark Mode
                   _buildToggleRow(
                     'Dark Mode',
                     themeManager.isDarkMode,
-                    (val) => themeManager.toggleTheme(val),
+                        (value) {
+                      themeManager.toggleTheme(
+                        value,
+                      );
+
+                      // Rebuild screen immediately
+                      setState(() {});
+                    },
                   ),
+
                   _buildDivider(),
+
+                  // Email Notification
                   _buildToggleRow(
                     'Email Notification',
                     _emailNotificationEnabled,
-                    (val) => setState(() => _emailNotificationEnabled = val),
+                        (value) {
+                      setState(() {
+                        _emailNotificationEnabled =
+                            value;
+                      });
+                    },
                   ),
+
                   _buildDivider(),
-                  _buildArrowRow('About App'),
+
+                  // About App
+                  _buildArrowRow(
+                    'About App',
+                  ),
+
                   _buildDivider(),
-                  _buildArrowRow('Share App'),
+
+                  // Share App
+                  _buildArrowRow(
+                    'Share App',
+                  ),
+
                   _buildDivider(),
                 ],
               ),
@@ -132,48 +231,101 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildToggleRow(String title, bool value, ValueChanged<bool> onChanged) {
+  // ============================================================
+  // TOGGLE ROW
+  // ============================================================
+
+  Widget _buildToggleRow(
+      String title,
+      bool value,
+      ValueChanged<bool> onChanged,
+      ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        vertical: 8,
+      ),
+
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment:
+        MainAxisAlignment.spaceBetween,
+
         children: [
           Text(
             title,
-            style: const TextStyle(
+
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
-              color: AppColors.darkHeading,
+              color: colorScheme.onSurface,
             ),
           ),
+
           Switch.adaptive(
             value: value,
+
             onChanged: onChanged,
-            activeThumbColor: AppColors.primaryBlue,
-            activeTrackColor: AppColors.primaryBlue.withOpacity(0.3),
+
+            activeThumbColor:
+            AppColors.primaryBlue,
+
+            activeTrackColor:
+            AppColors.primaryBlue
+                .withOpacity(0.3),
+
+            inactiveThumbColor:
+            theme.brightness ==
+                Brightness.dark
+                ? Colors.grey.shade400
+                : Colors.grey.shade500,
+
+            inactiveTrackColor:
+            theme.brightness ==
+                Brightness.dark
+                ? Colors.grey.shade800
+                : Colors.grey.shade300,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildArrowRow(String title) {
+  // ============================================================
+  // ARROW ROW
+  // ============================================================
+
+  Widget _buildArrowRow(
+      String title,
+      ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 18),
+      padding: const EdgeInsets.symmetric(
+        vertical: 18,
+      ),
+
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment:
+        MainAxisAlignment.spaceBetween,
+
         children: [
           Text(
             title,
-            style: const TextStyle(
+
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
-              color: AppColors.darkHeading,
+              color: colorScheme.onSurface,
             ),
           ),
-          const Icon(
+
+          Icon(
             Icons.chevron_right,
-            color: AppColors.secondaryGrey,
+            color: colorScheme.onSurface
+                .withOpacity(0.55),
             size: 20,
           ),
         ],
@@ -181,78 +333,159 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  // ============================================================
+  // DIVIDER
+  // ============================================================
+
   Widget _buildDivider() {
-    return const Divider(
-      color: Color(0xFFF0F0F0),
+    return Divider(
+      color: Theme.of(context)
+          .dividerColor
+          .withOpacity(0.7),
+
       thickness: 1,
+
       height: 1,
     );
   }
 
+  // ============================================================
+  // BOTTOM NAVIGATION
+  // ============================================================
+
   Widget _bottomNavigation() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     final items = [
-      [Icons.home_outlined, 'Home'],
-      [Icons.luggage_outlined, 'My Trip'],
-      [Icons.bookmark_border, 'Saved'],
-      [Icons.settings_outlined, 'Settings'],
+      [
+        Icons.home_outlined,
+        'Home',
+      ],
+      [
+        Icons.luggage_outlined,
+        'My Trip',
+      ],
+      [
+        Icons.bookmark_border,
+        'Saved',
+      ],
+      [
+        Icons.settings_outlined,
+        'Settings',
+      ],
     ];
 
     return SafeArea(
       top: false,
+
       child: Container(
         height: 70,
+
         decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
+          color:
+          theme.scaffoldBackgroundColor,
+
           border: Border(
             top: BorderSide(
-              color: Theme.of(context).dividerColor,
+              color: theme.dividerColor,
             ),
           ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: List.generate(items.length, (index) {
-            final selected = index == 3; // Settings selected
 
-            return GestureDetector(
-              onTap: () {
-                if (index == 0) {
-                  Navigator.popUntil(context, (route) => route.isFirst);
-                } else if (index == 1) {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const MyTripPackagesScreen()),
-                  );
-                } else if (index == 2) {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const SavedScreen()),
-                  );
-                }
-              },
-              child: SizedBox(
-                width: 65,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      items[index][0] as IconData,
-                      size: 21,
-                      color: selected ? AppColors.primaryBlue : Colors.grey,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      items[index][1] as String,
-                      style: TextStyle(
-                        fontSize: 9,
-                        color: selected ? AppColors.primaryBlue : Colors.grey,
+        child: Row(
+          mainAxisAlignment:
+          MainAxisAlignment.spaceAround,
+
+          children:
+          List.generate(
+            items.length,
+                (index) {
+              final selected =
+                  index == 3;
+
+              return GestureDetector(
+                onTap: () {
+                  if (index == 0) {
+                    Navigator.popUntil(
+                      context,
+                          (route) =>
+                      route.isFirst,
+                    );
+                  }
+
+                  else if (index == 1) {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                        const MyTripPackagesScreen(),
                       ),
-                    ),
-                  ],
+                    );
+                  }
+
+                  else if (index == 2) {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                        const SavedScreen(),
+                      ),
+                    );
+                  }
+                },
+
+                child: SizedBox(
+                  width: 65,
+
+                  child: Column(
+                    mainAxisAlignment:
+                    MainAxisAlignment.center,
+
+                    children: [
+                      Icon(
+                        items[index][0]
+                        as IconData,
+
+                        size: 21,
+
+                        color: selected
+                            ? AppColors
+                            .primaryBlue
+                            : colorScheme
+                            .onSurface
+                            .withOpacity(
+                          0.45,
+                        ),
+                      ),
+
+                      const SizedBox(
+                        height: 4,
+                      ),
+
+                      Text(
+                        items[index][1]
+                        as String,
+
+                        style: TextStyle(
+                          fontSize: 9,
+
+                          color: selected
+                              ? AppColors
+                              .primaryBlue
+                              : colorScheme
+                              .onSurface
+                              .withOpacity(
+                            0.45,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }),
+              );
+            },
+          ),
         ),
       ),
     );

@@ -40,10 +40,19 @@ class HotelCard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               // Hotel Image
-              Image.asset(
-                image,
-                fit: BoxFit.cover,
-              ),
+              image.startsWith('assets/')
+                  ? Image.asset(
+                      image,
+                      fit: BoxFit.cover,
+                    )
+                  : Image.network(
+                      image,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        color: Colors.grey[300],
+                        child: const Icon(Icons.image_not_supported),
+                      ),
+                    ),
 
               // Bottom Gradient Overlay
               Container(

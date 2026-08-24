@@ -1,140 +1,427 @@
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/models/package_model.dart';
 import 'package:travel_app/widgets/primary_button.dart';
+
 import 'hotel_confirmation_screen.dart';
 
 class HotelDetailsScreen extends StatefulWidget {
-  final Map<String, dynamic> hotelData;
+  final PackageModel hotel;
   final bool isBookingState;
 
   const HotelDetailsScreen({
     super.key,
-    required this.hotelData,
+    required this.hotel,
     this.isBookingState = false,
   });
 
   @override
-  State<HotelDetailsScreen> createState() => _HotelDetailsScreenState();
+  State<HotelDetailsScreen> createState() =>
+      _HotelDetailsScreenState();
 }
 
-class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
+class _HotelDetailsScreenState
+    extends State<HotelDetailsScreen> {
   late bool _isBooking;
+
+  bool _isSaved = false;
+  bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
+
     _isBooking = widget.isBookingState;
+
+    _checkIfSaved();
+  }
+
+  // ============================================================
+  // CHECK IF HOTEL IS SAVED
+  // ============================================================
+
+  Future<void> _checkIfSaved() async {
+    final user =
+        FirebaseAuth.instance.currentUser;
+
+    if (user == null) return;
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('saved')
+          .doc(
+        '${user.uid}_hotel_${widget.hotel.id}',
+      )
+          .get();
+
+      if (!mounted) return;
+
+      setState(() {
+        _isSaved = doc.exists;
+      });
+    } catch (e) {
+      debugPrint(
+        'Error checking saved hotel: $e',
+      );
+    }
+  }
+
+  // ============================================================
+  // SAVE / UNSAVE HOTEL
+  // ============================================================
+
+  Future<void> _toggleBookmark() async {
+    final user =
+        FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please login to save hotels.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    if (_isSaving) return;
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    final docRef = FirebaseFirestore.instance
+        .collection('saved')
+        .doc(
+      '${user.uid}_hotel_${widget.hotel.id}',
+    );
+
+    try {
+      if (_isSaved) {
+        // ========================================================
+        // REMOVE HOTEL
+        // ========================================================
+
+        await docRef.delete();
+
+        if (!mounted) return;
+
+        setState(() {
+          _isSaved = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Hotel removed from Saved.',
+            ),
+          ),
+        );
+      } else {
+        // ========================================================
+        // SAVE HOTEL
+        // ========================================================
+
+        await docRef.set({
+          'userId': user.uid,
+
+          'itemId': widget.hotel.id,
+
+          'itemType': 'hotel',
+
+          'title': widget.hotel.title,
+
+          'hotelName': widget.hotel.title,
+
+          'image': widget.hotel.image,
+
+          'location': widget.hotel.location,
+
+          'price': widget.hotel.price,
+
+          'priceUnit': widget.hotel.priceUnit,
+
+          'rating': widget.hotel.rating,
+
+          'description':
+          widget.hotel.description,
+
+          'gallery': widget.hotel.gallery,
+
+          'latitude':
+          widget.hotel.latitude,
+
+          'longitude':
+          widget.hotel.longitude,
+
+          'createdAt':
+          FieldValue.serverTimestamp(),
+        });
+
+        if (!mounted) return;
+
+        setState(() {
+          _isSaved = true;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Hotel saved successfully.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint(
+        'Error updating saved hotel: $e',
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Unable to update saved hotel: $e',
+          ),
+        ),
+      );
+    } finally {
+      if (!mounted) return;
+
+      setState(() {
+        _isSaving = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor:
+      Theme.of(context).scaffoldBackgroundColor,
+
       body: Stack(
         children: [
-          // ================= BACKGROUND IMAGE =================
+          // ========================================================
+          // BACKGROUND IMAGE
+          // ========================================================
+
           Positioned(
             top: 0,
             left: 0,
             right: 0,
-            child: Image.asset(
-              widget.hotelData['hotelName'] == 'The Enchanted Garden'
-                  ? 'assets/images/hotel_3.jpeg'
-                  : (widget.hotelData['image'] ?? 'assets/images/hotel_3.jpeg'),
+            child:
+            widget.hotel.image.startsWith(
+              'assets/',
+            )
+                ? Image.asset(
+              widget.hotel.image,
               height: 400,
               fit: BoxFit.cover,
+            )
+                : Image.network(
+              widget.hotel.image,
+              height: 400,
+              fit: BoxFit.cover,
+              errorBuilder:
+                  (
+                  context,
+                  error,
+                  stackTrace,
+                  ) =>
+                  Container(
+                    height: 400,
+                    color: Colors.grey[300],
+                    child: const Icon(
+                      Icons
+                          .image_not_supported,
+                      size: 50,
+                    ),
+                  ),
             ),
           ),
 
-          // ================= CONTENT CARD =================
+          // ========================================================
+          // CONTENT CARD
+          // ========================================================
+
           Positioned.fill(
             child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+              physics:
+              const BouncingScrollPhysics(),
               child: Column(
                 children: [
-                  const SizedBox(height: 340), // Offset for overlap
+                  const SizedBox(
+                    height: 340,
+                  ),
+
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(45),
-                        topRight: Radius.circular(45),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surface,
+                      borderRadius:
+                      const BorderRadius.only(
+                        topLeft:
+                        Radius.circular(45),
+                        topRight:
+                        Radius.circular(45),
                       ),
                     ),
-                    padding: const EdgeInsets.fromLTRB(24, 30, 24, 30),
+                    padding:
+                    const EdgeInsets.fromLTRB(
+                      24,
+                      30,
+                      24,
+                      30,
+                    ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment:
+                      CrossAxisAlignment.start,
                       children: [
-                        // HEADER: Title + Rating
+                        // ==================================================
+                        // HEADER
+                        // ==================================================
+
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment:
+                          CrossAxisAlignment.start,
                           children: [
                             Expanded(
                               child: Text(
-                                widget.hotelData['hotelName'] ?? 'The Enchanted Garden',
+                                widget.hotel.title,
                                 style: TextStyle(
                                   fontSize: 22,
-                                  fontWeight: FontWeight.w800,
-                                  color: Theme.of(context).colorScheme.onSurface,
+                                  fontWeight:
+                                  FontWeight.w800,
+                                  color:
+                                  Theme.of(
+                                    context,
+                                  )
+                                      .colorScheme
+                                      .onSurface,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
+
+                            const SizedBox(
+                              width: 8,
+                            ),
+
                             const Icon(
                               Icons.star,
                               size: 18,
-                              color: AppColors.orangeAccent,
+                              color:
+                              AppColors
+                                  .orangeAccent,
                             ),
-                            const SizedBox(width: 4),
+
+                            const SizedBox(
+                              width: 4,
+                            ),
+
                             Text(
-                              widget.hotelData['rating']?.toString() ?? '4.6',
+                              widget.hotel.rating
+                                  .toString(),
                               style: TextStyle(
                                 fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                color: Theme.of(context).colorScheme.onSurface,
+                                fontWeight:
+                                FontWeight.w800,
+                                color:
+                                Theme.of(
+                                  context,
+                                )
+                                    .colorScheme
+                                    .onSurface,
                               ),
                             ),
                           ],
                         ),
 
-                        const SizedBox(height: 12),
+                        const SizedBox(
+                          height: 12,
+                        ),
 
+                        // ==================================================
                         // LOCATION + PRICE
+                        // ==================================================
+
                         Row(
                           children: [
                             const Icon(
                               Icons.location_on,
                               size: 16,
-                              color: Color(0xFFFF685B),
-                            ),
-                            const SizedBox(width: 4),
-                            const Text(
-                              'Venezia, Veneto, Italia',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.secondaryGrey,
-                                fontWeight: FontWeight.w500,
+                              color:
+                              Color(
+                                0xFFFF685B,
                               ),
                             ),
-                            const Spacer(),
+
+                            const SizedBox(
+                              width: 4,
+                            ),
+
+                            Expanded(
+                              child: Text(
+                                widget.hotel
+                                    .location,
+                                maxLines: 1,
+                                overflow:
+                                TextOverflow
+                                    .ellipsis,
+                                style:
+                                const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors
+                                      .secondaryGrey,
+                                  fontWeight:
+                                  FontWeight
+                                      .w500,
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(
+                              width: 8,
+                            ),
+
                             RichText(
                               text: TextSpan(
                                 children: [
                                   TextSpan(
-                                    text: '\$${widget.hotelData['price'] ?? '100'}',
-                                    style: const TextStyle(
-                                      color: AppColors.primaryBlue,
+                                    text:
+                                    '\$${widget.hotel.price.toInt()}',
+                                    style:
+                                    const TextStyle(
+                                      color: AppColors
+                                          .primaryBlue,
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight:
+                                      FontWeight
+                                          .w800,
                                     ),
                                   ),
-                                  const TextSpan(
-                                    text: '/Night',
-                                    style: TextStyle(
-                                      color: AppColors.secondaryGrey,
+                                  TextSpan(
+                                    text:
+                                    '/${widget.hotel.priceUnit}',
+                                    style:
+                                    const TextStyle(
+                                      color: AppColors
+                                          .secondaryGrey,
                                       fontSize: 12,
-                                      fontWeight: FontWeight.w500,
+                                      fontWeight:
+                                      FontWeight
+                                          .w500,
                                     ),
                                   ),
                                 ],
@@ -143,137 +430,238 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                           ],
                         ),
 
-                        const SizedBox(height: 30),
+                        const SizedBox(
+                          height: 30,
+                        ),
 
-                        // ================= FACILITY =================
+                        // ==================================================
+                        // FACILITY
+                        // ==================================================
+
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment:
+                          MainAxisAlignment
+                              .spaceBetween,
                           children: [
                             Text(
                               'Facility',
                               style: TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: Theme.of(context).colorScheme.onSurface,
+                                fontWeight:
+                                FontWeight.w700,
+                                color:
+                                Theme.of(
+                                  context,
+                                )
+                                    .colorScheme
+                                    .onSurface,
                               ),
                             ),
+
                             TextButton(
                               onPressed: () {},
-                              child: const Text(
+                              child:
+                              const Text(
                                 'See All',
-                                style: TextStyle(
-                                  color: AppColors.primaryBlue,
+                                style:
+                                TextStyle(
+                                  color: AppColors
+                                      .primaryBlue,
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight:
+                                  FontWeight
+                                      .w600,
                                 ),
                               ),
                             ),
                           ],
                         ),
 
-                        const SizedBox(height: 10),
+                        const SizedBox(
+                          height: 10,
+                        ),
 
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment:
+                          MainAxisAlignment
+                              .spaceBetween,
                           children: [
-                            _facilityItem(Icons.hotel, '2 Bedroom'),
-                            _facilityItem(Icons.restaurant, 'Food'),
-                            _facilityItem(Icons.local_parking, 'Car Parking'),
-                            _facilityItem(Icons.fitness_center, 'Gym'),
+                            _facilityItem(
+                              Icons.hotel,
+                              '2 Bedroom',
+                            ),
+                            _facilityItem(
+                              Icons.restaurant,
+                              'Food',
+                            ),
+                            _facilityItem(
+                              Icons.local_parking,
+                              'Car Parking',
+                            ),
+                            _facilityItem(
+                              Icons.fitness_center,
+                              'Gym',
+                            ),
                           ],
                         ),
 
-                        const SizedBox(height: 35),
+                        const SizedBox(
+                          height: 35,
+                        ),
 
-                        // ================= ABOUT =================
+                        // ==================================================
+                        // ABOUT
+                        // ==================================================
+
                         Text(
                           'About Hotel',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface,
+                            fontWeight:
+                            FontWeight.w700,
+                            color:
+                            Theme.of(
+                              context,
+                            )
+                                .colorScheme
+                                .onSurface,
                           ),
                         ),
 
-                        const SizedBox(height: 12),
+                        const SizedBox(
+                          height: 12,
+                        ),
 
-                        const Text(
-                          'Venice is a city in north-eastern Italy and the capital '
-                          'of the Veneto region. It is built on a group of 118 small '
-                          'islands that are separated by canals and linked by '
-                          'over 400 bridges.',
-                          style: TextStyle(
+                        Text(
+                          widget.hotel
+                              .description,
+                          style:
+                          const TextStyle(
                             fontSize: 13,
                             height: 1.7,
-                            color: Color(0xFF7C858A),
+                            color:
+                            Color(
+                              0xFF7C858A,
+                            ),
                           ),
                         ),
 
-                        const SizedBox(height: 30),
+                        const SizedBox(
+                          height: 30,
+                        ),
 
-                        // ================= IMAGES AND VIDEOS =================
+                        // ==================================================
+                        // GALLERY
+                        // ==================================================
+
                         Text(
                           'Image and Videos',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface,
+                            fontWeight:
+                            FontWeight.w700,
+                            color:
+                            Theme.of(
+                              context,
+                            )
+                                .colorScheme
+                                .onSurface,
                           ),
                         ),
 
-                        const SizedBox(height: 15),
+                        const SizedBox(
+                          height: 15,
+                        ),
 
                         _galleryLayout(),
 
-                        const SizedBox(height: 25),
+                        const SizedBox(
+                          height: 25,
+                        ),
 
-                        // ================= CONDITIONAL SECTIONS (Screen 45 State) =================
+                        // ==================================================
+                        // MAP
+                        // ==================================================
+
                         if (!_isBooking) ...[
                           Center(
                             child: Container(
                               width: double.infinity,
                               height: 48,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).brightness == Brightness.dark 
-                                    ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),
-                                borderRadius: BorderRadius.circular(24),
+                              decoration:
+                              BoxDecoration(
+                                color: Theme.of(
+                                  context,
+                                ).brightness ==
+                                    Brightness
+                                        .dark
+                                    ? const Color(
+                                  0xFF2C2C2C,
+                                )
+                                    : const Color(
+                                  0xFFF3FAFF,
+                                ),
+                                borderRadius:
+                                BorderRadius
+                                    .circular(
+                                  24,
+                                ),
                               ),
-                              child: TextButton(
+                              child:
+                              TextButton(
                                 onPressed: () {},
-                                child: const Text(
-                                  'See all 200+ Photos',
-                                  style: TextStyle(
-                                    color: AppColors.primaryBlue,
+                                child:
+                                Text(
+                                  'See all ${widget.hotel.gallery.length > 4 ? widget.hotel.gallery.length : '200+'} Photos',
+                                  style:
+                                  const TextStyle(
+                                    color: AppColors
+                                        .primaryBlue,
                                     fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight:
+                                    FontWeight
+                                        .w600,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 35),
+
+                          const SizedBox(
+                            height: 35,
+                          ),
+
                           Text(
                             'Check in Map',
-                            style: TextStyle(
+                            style:
+                            TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: Theme.of(context).colorScheme.onSurface,
+                              fontWeight:
+                              FontWeight.w700,
+                              color:
+                              Theme.of(
+                                context,
+                              )
+                                  .colorScheme
+                                  .onSurface,
                             ),
                           ),
-                          const SizedBox(height: 15),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: Image.asset(
-                              'assets/images/map.jpeg',
-                              width: double.infinity,
-                              height: 160,
-                              fit: BoxFit.cover,
-                            ),
+
+                          const SizedBox(
+                            height: 15,
                           ),
-                          const SizedBox(height: 40),
+
+                          _buildMap(),
+
+                          const SizedBox(
+                            height: 40,
+                          ),
                         ],
 
-                        // ================= BOOK NOW BUTTON =================
+                        // ==================================================
+                        // BOOK NOW
+                        // ==================================================
+
                         PrimaryButton(
                           text: 'Book Now',
                           onPressed: () {
@@ -285,15 +673,21 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => HotelConfirmationScreen(
-                                    hotelData: widget.hotelData,
-                                  ),
+                                  builder:
+                                      (context) =>
+                                      HotelConfirmationScreen(
+                                        hotel:
+                                        widget.hotel,
+                                      ),
                                 ),
                               );
                             }
                           },
                         ),
-                        const SizedBox(height: 20),
+
+                        const SizedBox(
+                          height: 20,
+                        ),
                       ],
                     ),
                   ),
@@ -302,19 +696,34 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
             ),
           ),
 
-          // ================= BACK BUTTON =================
+          // ========================================================
+          // BACK BUTTON
+          // ========================================================
+
           Positioned(
-            top: MediaQuery.of(context).padding.top + 10,
+            top:
+            MediaQuery.of(context)
+                .padding
+                .top +
+                10,
             left: 20,
             child: _circleButton(
               icon: Icons.arrow_back,
-              onTap: () => Navigator.pop(context),
+              onTap: () =>
+                  Navigator.pop(context),
             ),
           ),
 
-          // ================= BOOKMARK BUTTON =================
+          // ========================================================
+          // BOOKMARK BUTTON
+          // ========================================================
+
           Positioned(
-            top: MediaQuery.of(context).padding.top + 10,
+            top:
+            MediaQuery.of(context)
+                .padding
+                .top +
+                10,
             right: 20,
             child: _bookmarkButton(),
           ),
@@ -322,6 +731,118 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
       ),
     );
   }
+
+  // ================================================================
+  // MAP
+  // ================================================================
+
+  Widget _buildMap() {
+    if (widget.hotel.latitude ==
+        null ||
+        widget.hotel.longitude ==
+            null ||
+        (widget.hotel.latitude == 0.0 &&
+            widget.hotel.longitude ==
+                0.0)) {
+      return Container(
+        width: double.infinity,
+        height: 160,
+        decoration:
+        BoxDecoration(
+          color: Theme.of(context)
+              .brightness ==
+              Brightness.dark
+              ? const Color(0xFF2C2C2C)
+              : const Color(0xFFF3FAFF),
+          borderRadius:
+          BorderRadius.circular(
+            20,
+          ),
+        ),
+        child: const Column(
+          mainAxisAlignment:
+          MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.map_outlined,
+              color:
+              AppColors.secondaryGrey,
+              size: 32,
+            ),
+            SizedBox(
+              height: 8,
+            ),
+            Text(
+              'Map unavailable',
+              style: TextStyle(
+                color:
+                AppColors.secondaryGrey,
+                fontSize: 13,
+                fontWeight:
+                FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final LatLng position =
+    LatLng(
+      widget.hotel.latitude!,
+      widget.hotel.longitude!,
+    );
+
+    return ClipRRect(
+      borderRadius:
+      BorderRadius.circular(
+        20,
+      ),
+      child: SizedBox(
+        height: 160,
+        width: double.infinity,
+        child: GoogleMap(
+          key: ValueKey(
+            '${widget.hotel.id}_${widget.hotel.latitude}_${widget.hotel.longitude}',
+          ),
+          initialCameraPosition:
+          CameraPosition(
+            target: position,
+            zoom: 15,
+          ),
+          markers: {
+            Marker(
+              markerId:
+              MarkerId(
+                widget.hotel.id,
+              ),
+              position:
+              position,
+              infoWindow:
+              InfoWindow(
+                title:
+                widget.hotel.title,
+              ),
+            ),
+          },
+          zoomControlsEnabled:
+          false,
+          mapToolbarEnabled:
+          false,
+          myLocationButtonEnabled:
+          false,
+          compassEnabled:
+          false,
+          mapType:
+          MapType.normal,
+        ),
+      ),
+    );
+  }
+
+  // ================================================================
+  // BACK BUTTON
+  // ================================================================
 
   Widget _circleButton({
     required IconData icon,
@@ -332,93 +853,169 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
       child: Container(
         width: 38,
         height: 38,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
+        decoration:
+        BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .surface
+              .withValues(
+            alpha: 0.9,
+          ),
           shape: BoxShape.circle,
         ),
         child: Icon(
           icon,
           size: 20,
-          color: Theme.of(context).colorScheme.onSurface,
+          color: Theme.of(context)
+              .colorScheme
+              .onSurface,
         ),
       ),
     );
   }
 
+  // ================================================================
+  // BOOKMARK
+  // ================================================================
+
   Widget _bookmarkButton() {
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
-        shape: BoxShape.circle,
-      ),
-      child: const Icon(
-        Icons.bookmark_border,
-        size: 20,
-        color: AppColors.primaryBlue,
+    return GestureDetector(
+      onTap: _toggleBookmark,
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration:
+        BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .surface
+              .withValues(
+            alpha: 0.9,
+          ),
+          shape: BoxShape.circle,
+        ),
+        child: _isSaving
+            ? const SizedBox(
+          width: 18,
+          height: 18,
+          child:
+          CircularProgressIndicator(
+            strokeWidth: 2,
+            color: AppColors
+                .primaryBlue,
+          ),
+        )
+            : Icon(
+          _isSaved
+              ? Icons.bookmark
+              : Icons.bookmark_border,
+          size: 20,
+          color: AppColors
+              .primaryBlue,
+        ),
       ),
     );
   }
 
-  Widget _facilityItem(IconData icon, String label) {
+  // ================================================================
+  // FACILITY
+  // ================================================================
+
+  Widget _facilityItem(
+      IconData icon,
+      String label,
+      ) {
     return Column(
       children: [
         Container(
           width: 60,
           height: 60,
-          decoration: BoxDecoration(
-            color: Theme.of(context).brightness == Brightness.dark 
-                ? const Color(0xFF2C2C2C) : const Color(0xFFF3FAFF),
-            borderRadius: BorderRadius.circular(15),
+          decoration:
+          BoxDecoration(
+            color: Theme.of(context)
+                .brightness ==
+                Brightness.dark
+                ? const Color(
+              0xFF2C2C2C,
+            )
+                : const Color(
+              0xFFF3FAFF,
+            ),
+            borderRadius:
+            BorderRadius.circular(
+              15,
+            ),
           ),
           child: Icon(
             icon,
-            color: AppColors.secondaryGrey,
+            color:
+            AppColors.secondaryGrey,
             size: 24,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(
+          height: 8,
+        ),
         Text(
           label,
-          style: const TextStyle(
+          style:
+          const TextStyle(
             fontSize: 10,
-            fontWeight: FontWeight.w500,
-            color: AppColors.secondaryGrey,
+            fontWeight:
+            FontWeight.w500,
+            color:
+            AppColors.secondaryGrey,
           ),
         ),
       ],
     );
   }
 
+  // ================================================================
+  // GALLERY
+  // ================================================================
+
   Widget _galleryLayout() {
+    final gallery =
+        widget.hotel.gallery;
+
+    if (gallery.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return SizedBox(
-      height: 140,
+      height: 160,
       child: Row(
         children: [
-          // Left Large Video Thumbnail
           Expanded(
             flex: 2,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(15),
+              borderRadius:
+              BorderRadius.circular(
+                20,
+              ),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    'assets/images/hotel_4.jpeg',
-                    fit: BoxFit.cover,
+                  _displayGalleryImage(
+                    gallery[0],
                   ),
                   Container(
-                    color: Colors.black.withValues(alpha: 0.15),
+                    color: Colors.black
+                        .withValues(
+                      alpha: 0.1,
+                    ),
                   ),
                   const Center(
                     child: CircleAvatar(
-                      radius: 18,
-                      backgroundColor: Colors.white,
+                      radius: 20,
+                      backgroundColor:
+                      Colors.white,
                       child: Icon(
                         Icons.play_arrow,
-                        color: AppColors.primaryBlue,
-                        size: 24,
+                        color: AppColors
+                            .primaryBlue,
+                        size: 28,
                       ),
                     ),
                   ),
@@ -426,53 +1023,133 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          // Right Column
-          Expanded(
-            flex: 1,
-            child: Column(
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(15),
-                    child: Image.asset(
-                      'assets/images/hotel_5.jpeg',
-                      width: double.infinity,
-                      fit: BoxFit.cover,
+
+          if (gallery.length > 1) ...[
+            const SizedBox(
+              width: 10,
+            ),
+
+            Expanded(
+              flex: 1,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius:
+                      BorderRadius
+                          .circular(
+                        15,
+                      ),
+                      child:
+                      _displayGalleryImage(
+                        gallery[1],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/images/hotel_6.jpeg',
-                            fit: BoxFit.cover,
-                          ),
+
+                  if (gallery.length >
+                      2) ...[
+                    const SizedBox(
+                      height: 8,
+                    ),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius:
+                        BorderRadius
+                            .circular(
+                          15,
+                        ),
+                        child:
+                        _displayGalleryImage(
+                          gallery[2],
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/images/hotel_7.jpeg',
-                            fit: BoxFit.cover,
-                          ),
+                    ),
+                  ],
+
+                  if (gallery.length >
+                      3) ...[
+                    const SizedBox(
+                      height: 8,
+                    ),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius:
+                        BorderRadius
+                            .circular(
+                          15,
+                        ),
+                        child:
+                        _displayGalleryImage(
+                          gallery[3],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ],
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
+    );
+  }
+
+  // ================================================================
+  // DISPLAY IMAGE
+  // ================================================================
+
+  Widget _displayGalleryImage(
+      String path,
+      ) {
+    if (path.isEmpty) {
+      return Container(
+        color: Colors.grey[200],
+        child: const Icon(
+          Icons.image_not_supported,
+          color: Colors.grey,
+        ),
+      );
+    }
+
+    if (path.startsWith(
+      'assets/',
+    )) {
+      return Image.asset(
+        path,
+        fit: BoxFit.cover,
+        errorBuilder:
+            (
+            context,
+            error,
+            stackTrace,
+            ) =>
+            Container(
+              color: Colors.grey[200],
+              child: const Icon(
+                Icons.broken_image,
+                color: Colors.grey,
+              ),
+            ),
+      );
+    }
+
+    return Image.network(
+      path,
+      fit: BoxFit.cover,
+      errorBuilder:
+          (
+          context,
+          error,
+          stackTrace,
+          ) =>
+          Container(
+            color: Colors.grey[200],
+            child: const Icon(
+              Icons.broken_image,
+              color: Colors.grey,
+            ),
+          ),
     );
   }
 }

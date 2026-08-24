@@ -1,100 +1,188 @@
 import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:travel_app/models/user_model.dart';
 
 class UserService {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseStorage _storage = FirebaseStorage.instance;
+  final FirebaseFirestore _firestore =
+      FirebaseFirestore.instance;
+
+  final FirebaseStorage _storage =
+      FirebaseStorage.instance;
+
   final String _collection = 'users';
 
-  // Create profile
-  Future<void> createUserProfile(UserModel user) async {
-    try {
-      await _firestore.collection(_collection).doc(user.uid).set(user.toMap());
-    } catch (e) {
-      rethrow;
-    }
+  // ============================================================
+  // CREATE PROFILE
+  // ============================================================
+
+  Future<void> createUserProfile(
+      UserModel user,
+      ) async {
+    await _firestore
+        .collection(_collection)
+        .doc(user.uid)
+        .set(user.toMap());
   }
 
-  // Get current user's profile
-  Future<UserModel?> getUserProfile(String uid) async {
-    try {
-      final doc = await _firestore.collection(_collection).doc(uid).get();
-      if (doc.exists && doc.data() != null) {
-        return UserModel.fromMap(doc.data()!);
-      }
-      return null;
-    } catch (e) {
-      rethrow;
+  // ============================================================
+  // GET PROFILE
+  // ============================================================
+
+  Future<UserModel?> getUserProfile(
+      String uid,
+      ) async {
+    final doc = await _firestore
+        .collection(_collection)
+        .doc(uid)
+        .get();
+
+    if (doc.exists && doc.data() != null) {
+      return UserModel.fromMap(
+        doc.data()!,
+      );
     }
+
+    return null;
   }
 
-  // Update profile
-  Future<void> updateUserProfile(UserModel user) async {
+  // ============================================================
+  // UPDATE PROFILE
+  // ============================================================
+
+  Future<void> updateUserProfile(
+      UserModel user,
+      ) async {
+    await _firestore
+        .collection(_collection)
+        .doc(user.uid)
+        .update(
+      user
+          .copyWith(
+        updatedAt: DateTime.now(),
+      )
+          .toMap(),
+    );
+  }
+
+  // ============================================================
+  // UPDATE PROFILE IMAGE URL
+  // ============================================================
+
+  Future<void> updateProfileImage(
+      String uid,
+      String imageUrl,
+      ) async {
+    await _firestore
+        .collection(_collection)
+        .doc(uid)
+        .update({
+      'profileImage': imageUrl,
+      'updatedAt':
+      FieldValue.serverTimestamp(),
+    });
+  }
+
+  // ============================================================
+  // UPLOAD PROFILE IMAGE
+  // ============================================================
+
+  Future<String> uploadProfileImage(
+      String uid,
+      File imageFile,
+      ) async {
     try {
-      await _firestore.collection(_collection).doc(user.uid).update(
-        user.copyWith(updatedAt: DateTime.now()).toMap(),
+      // --------------------------------------------------------
+      // Create a unique storage reference for this user
+      // --------------------------------------------------------
+
+      final String fileName =
+          'profile_${DateTime.now().millisecondsSinceEpoch}.jpg';
+
+      final Reference ref =
+      _storage
+          .ref()
+          .child('profile_images')
+          .child(uid)
+          .child(fileName);
+
+      // --------------------------------------------------------
+      // Upload image
+      // --------------------------------------------------------
+
+      final UploadTask uploadTask =
+      ref.putFile(
+        imageFile,
+        SettableMetadata(
+          contentType: 'image/jpeg',
+        ),
+      );
+
+      // Wait until upload is completely finished
+      await uploadTask;
+
+      // --------------------------------------------------------
+      // Get download URL
+      // --------------------------------------------------------
+
+      final String downloadUrl =
+      await ref.getDownloadURL();
+
+      // --------------------------------------------------------
+      // Save URL in Firestore
+      // --------------------------------------------------------
+
+      await updateProfileImage(
+        uid,
+        downloadUrl,
+      );
+
+      return downloadUrl;
+    } on FirebaseException catch (e) {
+      throw Exception(
+        'Firebase Storage error: ${e.code} - ${e.message}',
       );
     } catch (e) {
-      rethrow;
+      throw Exception(
+        'Profile image upload failed: $e',
+      );
     }
   }
 
-  // Update profile image reference
-  Future<void> updateProfileImage(String uid, String imageUrl) async {
-    try {
-      await _firestore.collection(_collection).doc(uid).update({
-        'profileImage': imageUrl,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    } catch (e) {
-      rethrow;
-    }
+  // ============================================================
+  // UPDATE NAME AND PHONE
+  // ============================================================
+
+  Future<void> updateNameAndPhone(
+      String uid,
+      String name,
+      String phone,
+      ) async {
+    await _firestore
+        .collection(_collection)
+        .doc(uid)
+        .update({
+      'name': name,
+      'phone': phone,
+      'updatedAt':
+      FieldValue.serverTimestamp(),
+    });
   }
 
-  // Upload profile image to Storage and update Firestore
-  Future<String> uploadProfileImage(String uid, File imageFile) async {
-    try {
-      // Storage structure: profile_images/{uid}/profile.jpg
-      final ref = _storage.ref().child('profile_images').child(uid).child('profile.jpg');
-      
-      // Upload the file
-      await ref.putFile(imageFile);
-      
-      // Get download URL
-      final downloadUrl = await ref.getDownloadURL();
-      
-      // Update Firestore
-      await updateProfileImage(uid, downloadUrl);
-      
-      return downloadUrl;
-    } catch (e) {
-      rethrow;
-    }
-  }
+  // ============================================================
+  // UPDATE TIMESTAMP
+  // ============================================================
 
-  // Update phone/name
-  Future<void> updateNameAndPhone(String uid, String name, String phone) async {
-    try {
-      await _firestore.collection(_collection).doc(uid).update({
-        'name': name,
-        'phone': phone,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  // Update updatedAt
-  Future<void> updateTimestamp(String uid) async {
-    try {
-      await _firestore.collection(_collection).doc(uid).update({
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    } catch (e) {
-      rethrow;
-    }
+  Future<void> updateTimestamp(
+      String uid,
+      ) async {
+    await _firestore
+        .collection(_collection)
+        .doc(uid)
+        .update({
+      'updatedAt':
+      FieldValue.serverTimestamp(),
+    });
   }
 }

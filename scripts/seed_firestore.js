@@ -48,13 +48,28 @@ async function seed() {
       packageCount++;
     } else {
       packageId = existing.docs[0].id;
-      console.log(`[Package] Updating coordinates for: ${pkg.title} (${packageId})`);
-      // Update coordinates for existing packages
-      await db.collection('packages').doc(packageId).update({
-        latitude: pkg.latitude,
-        longitude: pkg.longitude,
-        updatedAt: FieldValue.serverTimestamp()
-      });
+     console.log(`[Package] Updating package data: ${pkg.title} (${packageId})`);
+
+     await db.collection('packages').doc(packageId).update({
+       image: pkg.image,
+       location: pkg.location,
+       price: pkg.price,
+       priceUnit: pkg.priceUnit,
+       rating: pkg.rating,
+       reviews: pkg.reviews,
+       duration: pkg.duration,
+       description: pkg.description,
+       gallery: pkg.gallery,
+       included: pkg.included,
+       isPopular: pkg.isPopular,
+       isTop: pkg.isTop,
+       isFeatured: pkg.isFeatured,
+       category: pkg.category,
+       latitude: pkg.latitude,
+       longitude: pkg.longitude,
+       isAvailable: true,
+       updatedAt: FieldValue.serverTimestamp()
+     });
       packageCount++;
     }
 

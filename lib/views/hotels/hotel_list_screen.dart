@@ -1,43 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:travel_app/core/theme/app_colors.dart';
+import 'package:travel_app/models/package_model.dart';
+import 'package:travel_app/services/travel_service.dart';
 import 'package:travel_app/widgets/hotel_card.dart';
 import 'hotel_details_screen.dart';
 
-class HotelListScreen extends StatelessWidget {
+class HotelListScreen extends StatefulWidget {
   const HotelListScreen({super.key});
 
-  final List<Map<String, dynamic>> _hotelsData = const [
-    {
-      'hotelName': 'Sea Beach Hotel',
-      'image': 'assets/images/hotel_1.jpeg',
-      'price': '90',
-      'rating': '4.8',
-    },
-    {
-      'hotelName': 'Great Gravity Hotel',
-      'image': 'assets/images/hotel_3.jpeg',
-      'price': '120',
-      'rating': '4.7',
-    },
-    {
-      'hotelName': 'The Enchanted Garden',
-      'image': 'assets/images/hotel_4.jpeg',
-      'price': '100',
-      'rating': '4.6',
-    },
-    {
-      'hotelName': 'Luxury Resort',
-      'image': 'assets/images/hotel_5.jpeg',
-      'price': '150',
-      'rating': '4.9',
-    },
-    {
-      'hotelName': 'Mountain Lodge',
-      'image': 'assets/images/hotel_7.jpeg',
-      'price': '85',
-      'rating': '4.5',
-    },
-  ];
+  @override
+  State<HotelListScreen> createState() => _HotelListScreenState();
+}
+
+class _HotelListScreenState extends State<HotelListScreen> {
+  final TravelService _travelService = TravelService();
+  List<PackageModel> _hotels = [];
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHotels();
+  }
+
+  Future<void> _loadHotels() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final hotels = await _travelService.getHotels();
+      if (mounted) {
+        setState(() {
+          _hotels = hotels;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'Failed to load hotels: $e';
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,48 +75,54 @@ class HotelListScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 10, 24, 15),
-            child: Text(
-              'Result found (120)',
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.secondaryGrey,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              itemCount: _hotelsData.length,
-              physics: const BouncingScrollPhysics(),
-              itemBuilder: (context, index) {
-                final hotel = _hotelsData[index];
-                return HotelCard(
-                  image: hotel['image'],
-                  hotelName: hotel['hotelName'],
-                  price: hotel['price'],
-                  rating: hotel['rating'],
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => HotelDetailsScreen(
-                          hotelData: hotel,
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(child: Text(_error!))
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 10, 24, 15),
+                      child: Text(
+                        'Result found (${_hotels.length})',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.secondaryGrey,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
+                    ),
+                    Expanded(
+                      child: _hotels.isEmpty
+                          ? const Center(child: Text('No hotels found'))
+                          : ListView.builder(
+                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                              itemCount: _hotels.length,
+                              physics: const BouncingScrollPhysics(),
+                              itemBuilder: (context, index) {
+                                final hotel = _hotels[index];
+                                return HotelCard(
+                                  image: hotel.image,
+                                  hotelName: hotel.title,
+                                  price: hotel.price.toInt().toString(),
+                                  rating: hotel.rating.toString(),
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => HotelDetailsScreen(
+                                          hotel: hotel,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
     );
   }
 }

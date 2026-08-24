@@ -50,9 +50,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   Future<void> _onPay() async {
     if (widget.totalAmount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid payment amount.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Invalid payment amount.')));
       return;
     }
 
@@ -66,7 +66,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final user = _auth.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('User not authenticated. Please login again.')),
+        const SnackBar(
+          content: Text('User not authenticated. Please login again.'),
+        ),
       );
       return;
     }
@@ -82,11 +84,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final bookingId = FirebaseFirestore.instance.collection('bookings').doc().id;
-      
+      final bookingId = FirebaseFirestore.instance
+          .collection('bookings')
+          .doc()
+          .id;
+
       String finalPaymentMethod = selectedMethod;
       if (selectedMethod == 'Card' && _savedCard != null) {
-        finalPaymentMethod = '${_savedCard!['cardType']} Card (${_savedCard!['maskedNumber'].split(' ').last})';
+        finalPaymentMethod =
+            '${_savedCard!['cardType']} Card (${_savedCard!['maskedNumber'].split(' ').last})';
       } else if (selectedMethod == 'Card') {
         finalPaymentMethod = 'Visa Card (9581)'; // Default demo
       }
@@ -101,7 +107,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
           packageTitle: widget.package!.title,
           packageImage: widget.package!.image,
           location: widget.package!.location,
-          bookingType: 'package',
+          bookingType: widget.package!.category == 'hotel'
+              ? 'hotel'
+              : 'package',
           paymentMethod: finalPaymentMethod,
           duration: widget.duration ?? 0,
           startDate: widget.startDate ?? DateTime.now(),
@@ -115,26 +123,56 @@ class _PaymentScreenState extends State<PaymentScreen> {
           updatedAt: DateTime.now(),
         );
       } else {
-        // Flight booking
+        // ================= FLIGHT BOOKING =================
+
         final flight = widget.flight!;
+
         booking = BookingModel(
           id: bookingId,
           userId: user.uid,
+
+          // Basic booking information
           packageId: flight.id,
           packageTitle: flight.airlineName,
           packageImage: flight.airlineLogo,
           location: '${flight.fromCity} to ${flight.toCity}',
+
           bookingType: 'flight',
           paymentMethod: finalPaymentMethod,
-          duration: 1, // Single day flight
+
+          // Flight is considered a one-day booking
+          duration: 1,
           startDate: flight.date,
           endDate: flight.date,
+
           guests: widget.guests,
+
           price: flight.price,
           totalAmount: widget.totalAmount,
+
           bookingStatus: 'confirmed',
           paymentStatus: 'paid',
+
+          // ================= FLIGHT DETAILS =================
+          fromCode: flight.fromCode,
+          fromCity: flight.fromCity,
+
+          toCode: flight.toCode,
+          toCity: flight.toCity,
+
+          departureTime: flight.departureTime,
+          arrivalTime: flight.arrivalTime,
+
+          airlineName: flight.airlineName,
+          airlineLogo: flight.airlineLogo,
+
+          flightClass: flight.flightClass,
+          flightNo: flight.flightNo,
+          gate: flight.gate,
+
+          // Selected seat
           seat: widget.seat,
+
           createdAt: DateTime.now(),
           updatedAt: DateTime.now(),
         );
@@ -146,7 +184,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => widget.nextScreen ?? BookingSuccessScreen(booking: booking),
+            builder: (context) =>
+                widget.nextScreen ?? BookingSuccessScreen(booking: booking),
           ),
         );
       }
@@ -191,8 +230,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final formattedAmount = widget.totalAmount.toInt().toString().replaceAllMapped(
-        RegExp(r"(\d{1,3})(?=(\d{3})+(?!\d))"), (Match m) => "${m[1]},");
+    final formattedAmount = widget.totalAmount
+        .toInt()
+        .toString()
+        .replaceAllMapped(
+          RegExp(r"(\d{1,3})(?=(\d{3})+(?!\d))"),
+          (Match m) => "${m[1]},",
+        );
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -221,7 +265,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
               padding: const EdgeInsets.only(right: 20),
               child: IconButton(
                 onPressed: _scanCard,
-                icon: const Icon(Icons.qr_code_scanner, color: Color(0xFFFFB547)),
+                icon: const Icon(
+                  Icons.qr_code_scanner,
+                  color: Color(0xFFFFB547),
+                ),
               ),
             ),
         ],
@@ -264,7 +311,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 _methodTile(
                   title: 'Apple Pay',
                   icon: Icons.apple,
-                  iconColor: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
+                  iconColor: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.white
+                      : Colors.black,
                 ),
                 _methodTile(
                   title: 'PayPal',
@@ -287,7 +336,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       Radio<String>(
                         value: 'Card',
                         groupValue: selectedMethod,
-                        onChanged: (val) => setState(() => selectedMethod = val!),
+                        onChanged: (val) =>
+                            setState(() => selectedMethod = val!),
                         activeColor: AppColors.primaryBlue,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
@@ -310,25 +360,36 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 GestureDetector(
                   onTap: () => setState(() => selectedMethod = 'Card'),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 15,
+                    ),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: selectedMethod == 'Card' ? AppColors.primaryBlue : Theme.of(context).dividerColor,
+                        color: selectedMethod == 'Card'
+                            ? AppColors.primaryBlue
+                            : Theme.of(context).dividerColor,
                         width: selectedMethod == 'Card' ? 1.5 : 1,
                       ),
                     ),
                     child: Row(
                       children: [
                         Icon(
-                          Icons.credit_card, 
-                          color: _savedCard != null && _savedCard!['cardType'] == 'Visa' ? const Color(0xFF1A1F71) : const Color(0xFFFFB547), 
-                          size: 24
+                          Icons.credit_card,
+                          color:
+                              _savedCard != null &&
+                                  _savedCard!['cardType'] == 'Visa'
+                              ? const Color(0xFF1A1F71)
+                              : const Color(0xFFFFB547),
+                          size: 24,
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          _savedCard != null ? _savedCard!['maskedNumber'] : '● ● ● ●   ● ● ● ●   ● ● ● ●   9581',
+                          _savedCard != null
+                              ? _savedCard!['maskedNumber']
+                              : '● ● ● ●   ● ● ● ●   ● ● ● ●   9581',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -357,8 +418,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   height: 56,
                   padding: const EdgeInsets.only(left: 20, right: 6),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).brightness == Brightness.dark 
-                        ? const Color(0xFF2C2C2C) : const Color(0xFFF8F9FB),
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF2C2C2C)
+                        : const Color(0xFFF8F9FB),
                     borderRadius: BorderRadius.circular(30),
                     border: Border.all(color: Theme.of(context).dividerColor),
                   ),
@@ -437,7 +499,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.primaryBlue : Theme.of(context).dividerColor,
+            color: isSelected
+                ? AppColors.primaryBlue
+                : Theme.of(context).dividerColor,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -460,7 +524,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? AppColors.primaryBlue : const Color(0xFFD9D9D9),
+                  color: isSelected
+                      ? AppColors.primaryBlue
+                      : const Color(0xFFD9D9D9),
                   width: isSelected ? 6 : 2,
                 ),
               ),
@@ -471,10 +537,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
   }
 
-  Widget _circleButton({
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
+  Widget _circleButton({required IconData icon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
